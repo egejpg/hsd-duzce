@@ -1,36 +1,74 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# HSD Düzce Web Sitesi
 
-## Getting Started
+Huawei Student Developers Düzce topluluğunun web sitesi.
+**Next.js 16 (App Router, Cache Components) · TypeScript · Tailwind CSS v4 · Supabase · Framer Motion**
 
-First, run the development server:
+## Hızlı başlangıç
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev          # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Supabase bağlanmadan site **demo modunda** çalışır: `src/data/sample.ts` içindeki örnek veriler gösterilir.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Sayfalar
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Yol | Açıklama |
+|---|---|
+| `/` | Ana sayfa: hero, Rakamlarla HSD, öne çıkan etkinlikler, Teknofest, ICT, Bize Katıl |
+| `/etkinlikler`, `/etkinlikler/[slug]` | Yaklaşan / geçmiş etkinlikler ve detay |
+| `/teknofest`, `/teknofest/[slug]` | Takımlar (herkese açık) + takım detayındaki **gizli durum takibi** |
+| `/teknofest/takip` | Durum takibi panosu: yalnızca giriş yapmış takım üyeleri ve yöneticiler |
+| `/ict-competition` | Huawei ICT Competition (içerik: `src/data/ict.ts`) |
+| `/bizi-taniyin` | Misyon/vizyon, yönetim ekibi, iletişim |
+| `/giris`, `/kayit`, `/sifre-yenile` | Hesap işlemleri |
+| `/admin/*` | Yönetim paneli (yalnızca `admin` rolü) |
 
-## Learn More
+## Yetki modeli
 
-To learn more about Next.js, take a look at the following resources:
+| Rol | Ne yapabilir? |
+|---|---|
+| Ziyaretçi | Herkese açık sayfaları görür. Aşama durumlarını **göremez**. |
+| Üye (kayıtlı hesap) | Kendi takımının sürecini görür; diğer takımların yalnızca adı, fotoğrafı ve kategorisi görünür. |
+| Takım kaptanı | Kendi takımının aşamalarını (durum, not, son tarih) günceller. |
+| Yönetici (`admin`) | Her şeyi görür ve yönetir (etkinlik, takım, aşama, kadro, erişim, kullanıcı, ekip, istatistik). |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Kurallar hem uygulamada hem de veritabanında (**Row Level Security**) uygulanır: `supabase/migrations/0001_init.sql`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Supabase kurulumu
 
-## Deploy on Vercel
+1. [supabase.com](https://supabase.com) üzerinde ücretsiz bir proje oluşturun.
+2. **SQL Editor**'de sırasıyla çalıştırın:
+   - `supabase/migrations/0001_init.sql` (tablolar, RLS kuralları, görsel deposu)
+   - `supabase/seed.sql` (örnek veriler; istemiyorsanız atlayın)
+3. `.env.example` dosyasını `.env.local` olarak kopyalayın, **Project Settings → API** sayfasındaki URL ve *publishable key* değerlerini yazın.
+4. **Authentication → URL Configuration**:
+   - *Site URL*: sitenin adresi (ör. `https://hsdduzce.com`, geliştirmede `http://localhost:3000`)
+   - *Redirect URLs*: `http://localhost:3000/auth/callback` ve `https://<alan-adınız>/auth/callback`
+5. Sunucuyu yeniden başlatın, siteden **kayıt olun** ve kendinizi yönetici yapın:
+   ```sql
+   update public.profiles set role = 'admin' where email = 'siz@ornek.com';
+   ```
+6. Artık `/admin` adresinden her şeyi yönetebilirsiniz. Üyeler kayıt olduktan sonra
+   **Admin → Teknofest Takımları → (takım) → Takip erişimi** bölümünden takımlarına eklenir.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Sık yapılacak değişiklikler
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Logo:** `public/logo.svg` (tam), `public/logo-mark.svg` (alt yazısız, navbar), `public/logo-white.svg` (koyu zemin), `src/app/icon.svg` (sekme ikonu). Orijinal JPEG: `brand/hsd-logo-original.jpeg`.
+- **E-posta, sosyal medya, üyelik formu:** `src/config/site.ts`
+- **Renkler / font:** `src/app/globals.css` (`@theme` bloğu)
+- **ICT Competition içeriği:** `src/data/ict.ts`
+- **Varsayılan Teknofest aşamaları:** `src/data/sample.ts` → `DEFAULT_STAGES`
+- Örnek veriyi değiştirdiyseniz `npm run seed:sql` ile `supabase/seed.sql` yeniden üretilir.
+
+## Önbellek
+
+Herkese açık veriler `'use cache'` ile önbelleğe alınır (1 saat). Yönetim panelindeki her değişiklik ilgili
+etiketi (`events`, `teams`, `board`, `stats`) anında yeniler, beklemeye gerek yoktur.
+
+## Yayına alma (Vercel)
+
+1. Projeyi GitHub'a gönderin, Vercel'de **Import Project** deyin.
+2. Ortam değişkenlerini ekleyin: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SITE_URL`.
+3. Supabase *Redirect URLs* listesine yayın adresinin `/auth/callback` yolunu ekleyin.

@@ -1,26 +1,60 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ------------------------------------------------------------------
+   HSD Düzce tasarım sistemi
+   Beyaz ağırlıklı · kırmızı vurgu · siyah gerektiğinde
+------------------------------------------------------------------- */
+@theme {
+  --color-brand: #b52c36; /* logodaki kırmızı */
+  --color-brand-dark: #93212a;
+  --color-brand-light: #f8e8e9;
+  --color-brand-50: #fcf5f5;
+
+  --color-ink: #0f0f10;
+  --color-ink-soft: #3d3d42;
+  --color-muted: #6b6b73;
+  --color-line: #ececef;
+  --color-surface: #f7f7f8;
+
+  --color-success: #15803d;
+  --color-success-light: #e8f6ed;
+  --color-warning: #b45309;
+  --color-warning-light: #fdf3e2;
+
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-card: 0 1px 2px rgb(15 15 16 / 0.04), 0 4px 16px rgb(15 15 16 / 0.05);
+  --shadow-card-hover: 0 2px 4px rgb(15 15 16 / 0.05), 0 12px 32px rgb(15 15 16 / 0.09);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #ffffff;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-brand);
+  color: #fff;
+}
+
+/* İnce noktalı arka plan deseni */
+.bg-dots {
+  background-image: radial-gradient(rgb(181 44 54 / 0.14) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* Form öğeleri için ortak stil */
+@layer components {
+  .input {
+    @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted/70 focus:border-brand focus:ring-4 focus:ring-brand/10 disabled:opacity-60;
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-ink-soft;
+  }
 }
