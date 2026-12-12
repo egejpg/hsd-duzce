@@ -72,7 +72,7 @@ function TrackingBody({
   const summary = summarizeStages(team.team_stages);
   return (
     <div className="space-y-5">
-      <div className="overflow-hidden rounded-xl border border-line bg-card">
+      <div className="overflow-hidden rounded-2xl border border-line bg-card shadow-card">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line bg-surface/40 px-5 py-4 sm:px-6">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-wider text-muted">İlerleme</p>
@@ -133,7 +133,7 @@ function TrackingBody({
 
 function Locked({ title, text, action }: { title: string; text: string; action?: React.ReactNode }) {
   return (
-    <div className="rounded-xl border border-line bg-card p-8 text-center sm:p-10">
+    <div className="rounded-2xl border border-line bg-card p-8 text-center shadow-card sm:p-10">
       <div className="mx-auto max-w-md">
         <span className="mx-auto grid h-10 w-10 place-items-center rounded-lg border border-line bg-page text-ink-soft">
           <Lock className="h-4 w-4 text-brand" />

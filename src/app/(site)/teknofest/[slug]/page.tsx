@@ -1,4 +1,4 @@
-import { Activity, ArrowLeft, Crown } from "lucide-react";
+import { Activity, ArrowLeft, CalendarRange, Crown, GraduationCap, Tag, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -28,6 +28,13 @@ export default function TeamPage(props: PageProps<"/teknofest/[slug]">) {
   );
 }
 
+function initials(fullName: string) {
+  const parts = fullName.trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return "";
+  if (parts.length === 1) return parts[0].slice(0, 2).toLocaleUpperCase("tr-TR");
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toLocaleUpperCase("tr-TR");
+}
+
 async function TeamDetail({ params }: PageProps<"/teknofest/[slug]">) {
   const { slug } = await params;
   const team = await getTeamBySlug(slug);
@@ -36,45 +43,39 @@ async function TeamDetail({ params }: PageProps<"/teknofest/[slug]">) {
   return (
     <>
       <section className="relative overflow-hidden border-b border-line bg-page">
-        <div
-          aria-hidden
-          className="bg-blueprint pointer-events-none absolute inset-0 opacity-45 [mask-image:linear-gradient(to_left,black_10%,transparent_75%)]"
-        />
         <div className="relative mx-auto max-w-6xl px-5 py-10 lg:px-8 lg:py-14">
-          <Link
-            href="/teknofest"
-            className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-muted hover:text-brand"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" /> Tüm takımlar
+          <Link href="/teknofest" className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-brand">
+            <ArrowLeft className="h-4 w-4" /> Tüm takımlar
           </Link>
 
-          <div className="mt-7 grid items-center gap-10 lg:grid-cols-[1fr_420px]">
+          <div className="mt-7 grid items-center gap-10 lg:grid-cols-[1fr_430px]">
             <div>
-              <p className="font-mono text-xs uppercase tracking-wider text-brand">
-                &lt;TF&apos;{team.season.slice(-2)}&gt; // {team.category}
-              </p>
+              <span className="inline-block rounded-md bg-brand-light px-2.5 py-1 text-xs font-semibold text-brand">
+                {team.category}
+              </span>
               <div className="mt-4 flex items-center gap-4">
                 {team.logo_url && <TeamAvatar name={team.name} logoUrl={team.logo_url} className="h-14 w-14" />}
-                <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-5xl">{team.name}</h1>
+                <h1 className="text-3xl font-extrabold tracking-tight text-ink sm:text-5xl">{team.name}</h1>
               </div>
-              <p className="mt-4 max-w-[60ch] text-base leading-relaxed text-muted sm:text-lg">{team.summary}</p>
+              <p className="mt-4 max-w-[60ch] text-base leading-relaxed text-ink-soft sm:text-lg">{team.summary}</p>
             </div>
-            <TeamPhoto
-              name={team.name}
-              photoUrl={team.photo_url}
-              className="rounded-xl border border-line"
-              sizes="(min-width: 1024px) 420px, 100vw"
-              priority
-            />
+            <div className="overflow-hidden rounded-3xl border border-line bg-card p-2 shadow-card-hover">
+              <TeamPhoto
+                name={team.name}
+                photoUrl={team.photo_url}
+                className="rounded-2xl"
+                sizes="(min-width: 1024px) 430px, 100vw"
+                priority
+              />
+            </div>
           </div>
         </div>
       </section>
 
-      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 lg:grid-cols-[1fr_280px] lg:px-8">
+      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 lg:grid-cols-[1fr_320px] lg:px-8">
         <div className="space-y-12">
-          <section>
-            <p className="font-mono text-xs uppercase tracking-wider text-muted">01 / PROJE ÖZETİ</p>
-            <h2 className="mt-1.5 text-xl font-semibold tracking-tight text-ink">Çalışma alanı ve teknik kapsam</h2>
+          <section className="rounded-2xl border border-line bg-card p-6 shadow-card sm:p-8">
+            <h2 className="text-xl font-bold text-ink">Proje Hakkında</h2>
             <div className="mt-4 max-w-[68ch] space-y-4 text-[15px] leading-relaxed text-ink-soft">
               {(team.description || team.summary).split(/\n{2,}/).map((p, i) => (
                 <p key={i} className="whitespace-pre-line">
@@ -84,24 +85,23 @@ async function TeamDetail({ params }: PageProps<"/teknofest/[slug]">) {
             </div>
           </section>
 
+          {/* hsdturkiye.com kulüp öğesi kartlarıyla aynı yapı */}
           <section>
-            <div className="flex items-baseline justify-between gap-4">
-              <div>
-                <p className="font-mono text-xs uppercase tracking-wider text-muted">02 / KADRO</p>
-                <h2 className="mt-1.5 text-xl font-semibold tracking-tight text-ink">Takım üyeleri</h2>
-              </div>
-              <span className="font-mono text-xs text-muted">{team.team_members.length} kişi</span>
+            <div className="mb-4 flex items-baseline justify-between gap-4">
+              <h2 className="text-xl font-bold text-ink">Takım Üyeleri</h2>
+              <span className="rounded-full bg-surface px-3 py-0.5 text-xs font-semibold text-ink-soft">
+                {team.team_members.length} kişi
+              </span>
             </div>
 
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-3 sm:grid-cols-2">
               {team.team_members.map((m) => (
-                <div key={m.id} className="flex items-center gap-3 rounded-xl border border-line bg-card p-3.5">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-line bg-page font-mono text-xs font-semibold text-ink-soft">
-                    {m.full_name
-                      .split(" ")
-                      .map((p) => p[0])
-                      .slice(0, 2)
-                      .join("")}
+                <div
+                  key={m.id}
+                  className="flex items-center gap-3.5 rounded-xl border border-line bg-card p-3.5 shadow-card transition-colors hover:border-brand hover:bg-page"
+                >
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-surface text-xs font-bold text-brand">
+                    {initials(m.full_name)}
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="flex items-center gap-1.5 truncate text-sm font-semibold text-ink">
@@ -112,7 +112,7 @@ async function TeamDetail({ params }: PageProps<"/teknofest/[slug]">) {
                         </span>
                       )}
                     </p>
-                    <p className="truncate font-mono text-xs text-muted">{m.role}</p>
+                    <p className="truncate text-xs text-muted">{m.role}</p>
                   </div>
                   {m.linkedin_url && (
                     <a
@@ -120,7 +120,7 @@ async function TeamDetail({ params }: PageProps<"/teknofest/[slug]">) {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`${m.full_name} LinkedIn`}
-                      className="grid h-8 w-8 place-items-center rounded-lg border border-line text-muted hover:border-brand hover:text-brand"
+                      className="grid h-8 w-8 place-items-center rounded-lg border border-line text-muted transition hover:border-brand hover:text-brand"
                     >
                       <LinkedinIcon className="h-3.5 w-3.5" />
                     </a>
@@ -132,36 +132,33 @@ async function TeamDetail({ params }: PageProps<"/teknofest/[slug]">) {
           </section>
 
           <section id="takip" className="scroll-mt-24">
-            <p className="font-mono text-xs uppercase tracking-wider text-muted">03 / İÇ SÜREÇ HATTI</p>
-            <div className="mt-1.5 flex items-center gap-2">
-              <Activity className="h-4 w-4 text-brand" />
-              <h2 className="text-xl font-semibold tracking-tight text-ink">Durum takibi</h2>
+            <div className="mb-4 flex items-center gap-2">
+              <Activity className="h-5 w-5 text-brand" />
+              <h2 className="text-xl font-bold text-ink">Durum Takibi</h2>
             </div>
-            <div className="mt-4">
-              <Suspense fallback={<TrackingSkeleton />}>
-                <TeamTracking slug={team.slug} />
-              </Suspense>
-            </div>
+            <Suspense fallback={<TrackingSkeleton />}>
+              <TeamTracking slug={team.slug} />
+            </Suspense>
           </section>
         </div>
 
-        <aside className="h-fit overflow-hidden rounded-xl border border-line bg-card lg:sticky lg:top-24">
-          <div className="border-b border-line bg-surface/50 px-5 py-2.5 font-mono text-xs uppercase tracking-wider text-muted">
-            Takım Künyesi
-          </div>
-          <dl className="divide-y divide-line px-5">
-            {[
-              { label: "Yarışma Alanı", value: team.category },
-              { label: "Sezon", value: `Teknofest ${team.season}`, mono: true },
-              { label: "Akademik Danışman", value: team.advisor ?? "Belirtilmedi" },
-              { label: "Kadro", value: `${team.team_members.length} üye`, mono: true },
-            ].map(({ label, value, mono }) => (
-              <div key={label} className="py-3.5">
-                <dt className="font-mono text-[11px] uppercase tracking-wider text-muted">{label}</dt>
-                <dd className={`mt-0.5 text-sm font-medium text-ink ${mono ? "font-mono" : ""}`}>{value}</dd>
+        <aside className="h-fit space-y-4 rounded-3xl border border-line bg-card p-6 shadow-card lg:sticky lg:top-24">
+          {[
+            { icon: Tag, label: "Yarışma Alanı", value: team.category },
+            { icon: CalendarRange, label: "Sezon", value: `Teknofest ${team.season}` },
+            { icon: GraduationCap, label: "Akademik Danışman", value: team.advisor ?? "Belirtilmedi" },
+            { icon: Users, label: "Kadro", value: `${team.team_members.length} üye` },
+          ].map(({ icon: Icon, label, value }) => (
+            <div key={label} className="flex items-start gap-4">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-line bg-page text-brand shadow-xs">
+                <Icon className="h-4 w-4" />
+              </span>
+              <div>
+                <p className="text-xs font-medium text-muted">{label}</p>
+                <p className="mt-0.5 text-sm font-semibold text-ink">{value}</p>
               </div>
-            ))}
-          </dl>
+            </div>
+          ))}
         </aside>
       </div>
     </>

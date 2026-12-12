@@ -1,4 +1,4 @@
-import { LogIn } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
 import { UserMenu } from "./UserMenu";
@@ -7,10 +7,10 @@ export function LoginLink() {
   return (
     <Link
       href="/giris"
-      className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-card px-3.5 text-sm font-medium text-ink transition hover:border-ink/40"
+      className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand px-4 text-sm font-semibold text-white shadow-xs transition hover:bg-brand-dark"
     >
-      <LogIn className="h-3.5 w-3.5 text-brand" />
       Giriş
+      <ArrowRight className="h-3.5 w-3.5" />
     </Link>
   );
 }

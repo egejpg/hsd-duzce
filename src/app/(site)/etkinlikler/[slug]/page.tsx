@@ -1,4 +1,4 @@
-import { ArrowLeft, CalendarDays, Clock, ExternalLink, MapPin } from "lucide-react";
+import { ArrowLeft, CalendarDays, CheckCircle2, Clock, ExternalLink, MapPin } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -39,11 +39,8 @@ async function EventDetail({ params }: PageProps<"/etkinlikler/[slug]">) {
 
   return (
     <article className="mx-auto max-w-5xl px-5 py-10 lg:px-8 lg:py-14">
-      <Link
-        href="/etkinlikler"
-        className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-muted hover:text-brand"
-      >
-        <ArrowLeft className="h-3.5 w-3.5" /> Tüm etkinlikler
+      <Link href="/etkinlikler" className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-brand">
+        <ArrowLeft className="h-4 w-4" /> Tüm etkinlikler
       </Link>
 
       <EventCover
@@ -51,15 +48,15 @@ async function EventDetail({ params }: PageProps<"/etkinlikler/[slug]">) {
         coverUrl={event.cover_url}
         startsAt={event.starts_at}
         category={event.category}
-        className="mt-6 aspect-[21/9] rounded-xl"
+        className="mt-6 aspect-[21/9]"
         sizes="(min-width: 1024px) 1024px, 100vw"
         priority
       />
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_300px]">
+      <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_340px]">
         <div>
-          <h1 className="text-2xl font-semibold leading-tight tracking-tight text-ink sm:text-4xl">{event.title}</h1>
-          <p className="mt-4 max-w-[65ch] text-base leading-relaxed text-muted sm:text-lg">{event.summary}</p>
+          <h1 className="text-2xl font-bold leading-tight tracking-tight text-ink sm:text-4xl">{event.title}</h1>
+          <p className="mt-4 max-w-[65ch] text-base leading-relaxed text-ink-soft sm:text-lg">{event.summary}</p>
           <div className="mt-8 max-w-[68ch] space-y-4 border-t border-line pt-6 text-[15px] leading-relaxed text-ink-soft">
             {event.description.split(/\n{2,}/).map((p, i) => (
               <p key={i} className="whitespace-pre-line">
@@ -69,56 +66,61 @@ async function EventDetail({ params }: PageProps<"/etkinlikler/[slug]">) {
           </div>
         </div>
 
-        <aside className="h-fit overflow-hidden rounded-xl border border-line bg-card lg:sticky lg:top-24">
-          <div className="border-b border-line bg-surface/50 px-5 py-2.5 font-mono text-xs uppercase tracking-wider text-muted">
-            Oturum Bilgisi
-          </div>
-          <dl className="divide-y divide-line px-5 text-sm">
-            <div className="flex gap-3 py-4">
-              <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
+        {/* hsdturkiye.com etkinlik detay ikon kartları */}
+        <aside className="h-fit space-y-4 rounded-3xl border border-line bg-card p-6 shadow-card lg:sticky lg:top-24">
+          <dl className="space-y-4 text-sm">
+            <div className="flex items-start gap-4">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-line bg-page text-brand shadow-xs">
+                <CalendarDays className="h-5 w-5" />
+              </span>
               <div>
-                <dt className="font-mono text-[11px] uppercase tracking-wider text-muted">Tarih</dt>
-                <dd className="mt-0.5 font-medium text-ink">
+                <dt className="text-xs font-medium text-muted">Ne Zaman?</dt>
+                <dd className="mt-0.5 font-semibold text-ink">
                   {formatDate(event.starts_at, { weekday: "long" })}
                   {event.ends_at && !sameDay && ` – ${formatDate(event.ends_at)}`}
                 </dd>
               </div>
             </div>
-            <div className="flex gap-3 py-4">
-              <Clock className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
+
+            <div className="flex items-start gap-4">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-line bg-page text-brand shadow-xs">
+                <Clock className="h-5 w-5" />
+              </span>
               <div>
-                <dt className="font-mono text-[11px] uppercase tracking-wider text-muted">Saat</dt>
-                <dd className="mt-0.5 font-mono text-xs font-medium text-ink">
+                <dt className="text-xs font-medium text-muted">Saat</dt>
+                <dd className="mt-0.5 font-semibold text-ink">
                   {formatTime(event.starts_at)}
                   {event.ends_at && sameDay && ` – ${formatTime(event.ends_at)}`}
                 </dd>
               </div>
             </div>
-            <div className="flex gap-3 py-4">
-              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
+
+            <div className="flex items-start gap-4">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-line bg-page text-brand shadow-xs">
+                <MapPin className="h-5 w-5" />
+              </span>
               <div>
-                <dt className="font-mono text-[11px] uppercase tracking-wider text-muted">Konum</dt>
-                <dd className="mt-0.5 text-ink">{event.location}</dd>
+                <dt className="text-xs font-medium text-muted">Nerede?</dt>
+                <dd className="mt-0.5 font-semibold text-ink">{event.location}</dd>
               </div>
             </div>
           </dl>
 
           {isPast && (
-            <div className="border-t border-line bg-surface/50 px-5 py-3 text-center font-mono text-xs uppercase tracking-wider text-muted">
-              [TAMAMLANDI]
+            <div className="flex items-center justify-center gap-2 rounded-xl border border-line bg-page p-4 text-sm font-semibold text-muted">
+              <CheckCircle2 className="h-4 w-4" /> Bu etkinlik sona erdi
             </div>
           )}
+
           {!isPast && event.registration_url && (
-            <div className="border-t border-line p-4">
-              <a
-                href={event.registration_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={buttonStyles({ className: "w-full" })}
-              >
-                Kayıt ol <ExternalLink className="h-4 w-4" />
-              </a>
-            </div>
+            <a
+              href={event.registration_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={buttonStyles({ size: "lg", className: "mt-2 w-full" })}
+            >
+              Kayıt ol <ExternalLink className="h-4 w-4" />
+            </a>
           )}
         </aside>
       </div>

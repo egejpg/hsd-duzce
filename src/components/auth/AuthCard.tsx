@@ -10,7 +10,7 @@ export function AuthCard({ title, description, children }: { title: string; desc
         className="bg-blueprint pointer-events-none absolute inset-0 opacity-45 [mask-image:radial-gradient(ellipse_at_top,black_15%,transparent_70%)]"
       />
       <div className="relative mx-auto flex min-h-[calc(100vh-64px)] max-w-md flex-col justify-center px-5 py-16">
-        <div className="overflow-hidden rounded-xl border border-line bg-card">
+        <div className="overflow-hidden rounded-3xl border border-line bg-card shadow-card">
           <div className="border-b border-line bg-surface/45 px-7 py-2.5 font-mono text-xs uppercase tracking-wider text-muted">
             &lt;AUTH/&gt; HSD Düzce
           </div>

@@ -22,22 +22,20 @@ export function TeamGrid({ teams }: { teams: TeamWithMembers[] }) {
                 type="button"
                 onClick={() => setActive(c)}
                 className={cn(
-                  "inline-flex items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors duration-150",
+                  "rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors",
                   selected
-                    ? "border-ink/30 bg-card text-ink"
-                    : "border-line bg-page text-muted hover:border-line hover:bg-card hover:text-ink",
+                    ? "bg-brand text-white shadow-xs"
+                    : "border border-line bg-card text-ink-soft hover:border-brand/50 hover:bg-surface hover:text-ink",
                 )}
               >
-                {selected && <span className="font-mono font-semibold text-brand">&lt;</span>}
-                <span>{c ?? `Tümü (${teams.length})`}</span>
-                {selected && <span className="font-mono font-semibold text-brand">&gt;</span>}
+                {c ?? `Tümü (${teams.length})`}
               </button>
             );
           })}
         </div>
       )}
 
-      <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {list.map((team) => (
           <TeamCard key={team.id} team={team} members={team.team_members} />
         ))}

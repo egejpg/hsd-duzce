@@ -17,7 +17,7 @@ export function StageActivityFeed({
   if (!items.length) return null;
 
   return (
-    <section className="overflow-hidden rounded-xl border border-line bg-card">
+    <section className="overflow-hidden rounded-2xl border border-line bg-card shadow-card">
       <div className="flex items-center gap-2 border-b border-line bg-surface/40 px-5 py-3">
         <History className="h-3.5 w-3.5 text-brand" />
         <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-ink">{title}</h3>

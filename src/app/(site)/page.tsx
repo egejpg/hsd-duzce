@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, Lock } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Cloud, Cpu, Lightbulb, Lock, Network } from "lucide-react";
 import Link from "next/link";
 import { AboutVideo } from "@/components/home/AboutVideo";
 import { Hero } from "@/components/home/Hero";
@@ -11,11 +11,31 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { siteConfig } from "@/config/site";
 import { getEventBuckets, getFeaturedEvents, getStats, getTeams } from "@/lib/data/public";
 
-const ICT_SPECS = [
-  { code: "01", title: "Network", detail: "Yönlendirme, anahtarlama, WLAN ve ağ güvenliği" },
-  { code: "02", title: "Cloud", detail: "Huawei Cloud, yapay zeka servisleri ve büyük veri" },
-  { code: "03", title: "Computing", detail: "openEuler, openGauss ve sistem mimarisi" },
-  { code: "04", title: "Innovation", detail: "Takım halinde gerçek dünya problemi çözen ürün geliştirme" },
+const ICT_CARDS = [
+  {
+    icon: Network,
+    tint: "bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400",
+    title: "Network",
+    detail: "Yönlendirme, anahtarlama, WLAN ve kurumsal ağ güvenliği.",
+  },
+  {
+    icon: Cloud,
+    tint: "bg-purple-50 text-purple-600 dark:bg-purple-950/50 dark:text-purple-400",
+    title: "Cloud",
+    detail: "Huawei Cloud, yapay zeka servisleri ve büyük veri mimarileri.",
+  },
+  {
+    icon: Cpu,
+    tint: "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400",
+    title: "Computing",
+    detail: "openEuler, openGauss ve bulut-yerel sistem altyapıları.",
+  },
+  {
+    icon: Lightbulb,
+    tint: "bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-400",
+    title: "Innovation",
+    detail: "Takım halinde gerçek dünya problemi çözen ürün geliştirme.",
+  },
 ];
 
 export default async function HomePage() {
@@ -30,70 +50,74 @@ export default async function HomePage() {
     <>
       <Hero upcoming={upcoming} />
 
-      {/* Rakamlarla HSD — ince çizgili teknik şerit */}
+      {/* Rakamlarla HSD — hsdturkiye.com kart stili */}
       {stats.length > 0 && (
-        <section className="border-b border-line bg-card">
-          <div className="mx-auto grid max-w-7xl grid-cols-2 divide-x divide-line px-5 lg:grid-cols-4 lg:px-8">
-            {stats.map((stat, i) => (
+        <section className="mx-auto max-w-7xl px-5 pt-12 lg:px-8">
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {stats.map((stat) => (
               <div
                 key={stat.id}
-                className={`py-6 ${i % 2 === 0 ? "pr-5" : "pl-5"} ${i >= 2 ? "border-t border-line lg:border-t-0" : ""} lg:px-6 first:lg:pl-0 last:lg:pr-0`}
+                className="rounded-2xl border border-line bg-card p-6 shadow-card transition-all hover:border-brand hover:shadow-card-hover"
               >
-                <p className="font-mono text-xs uppercase tracking-wider text-muted">{stat.label}</p>
-                <p className="mt-1.5 font-mono text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+                <p className="text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
                   <StatCounter value={stat.value} suffix="" />
                   {stat.suffix && <span className="text-brand">{stat.suffix}</span>}
                 </p>
+                <p className="mt-1.5 text-sm font-medium text-muted">{stat.label}</p>
               </div>
             ))}
           </div>
         </section>
       )}
 
-      {/* 01 / HSD nedir? */}
+      {/* HSD nedir? */}
       <AboutVideo />
 
-      {/* 02 / Öne çıkan etkinlikler — kart yığını yerine takvim/ajanda satırları */}
+      {/* Öne çıkan etkinlikler — hsdturkiye.com 3 sütunlu etkinlik kartları */}
       <section className="mx-auto max-w-7xl px-5 py-20 lg:px-8">
         <SectionHeading
-          index="02"
           eyebrow="Etkinlikler"
-          title="Öne çıkan oturumlar ve atölyeler"
-          description="Uygulamalı teknik atölyeler, yarışma hazırlık buluşmaları ve sektör söyleşileri."
+          title="Öne çıkan etkinlikler"
+          description="Atölyeler, yarışma hazırlık buluşmaları ve sektör söyleşileri."
           action={
             <Link href="/etkinlikler" className={buttonStyles({ variant: "outline" })}>
-              Tüm takvim <ArrowRight className="h-4 w-4" />
+              Tüm etkinlikler <ArrowRight className="h-4 w-4" />
             </Link>
           }
         />
         {featured.length ? (
-          <div className="mt-10 divide-y divide-line overflow-hidden rounded-xl border border-line bg-card">
-            {featured.map((event) => (
-              <EventCard key={event.id} event={event} />
+          <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {featured.map((event, i) => (
+              <Reveal key={event.id} delay={i * 0.04}>
+                <EventCard event={event} />
+              </Reveal>
             ))}
           </div>
         ) : (
-          <p className="mt-10 rounded-xl border border-line bg-card p-8 text-center text-sm text-muted">
+          <div className="mt-10 rounded-2xl border border-line bg-card py-12 text-center text-sm text-muted shadow-card">
             Yakında yeni etkinlikler duyurulacak.
-          </p>
+          </div>
         )}
       </section>
 
-      {/* 03 / Teknofest */}
-      <section className="border-y border-line bg-surface/45">
+      {/* Teknofest */}
+      <section className="border-y border-line bg-card">
         <div className="mx-auto max-w-7xl px-5 py-20 lg:px-8">
           <SectionHeading
-            index="03"
             eyebrow="Teknofest"
-            title="Teknofest'te Düzce'yi temsil eden takımlar"
-            description="Ziyaretçiler tüm takımların çalışma alanlarını ve kadrolarını inceleyebilir; takım üyeleri ve Core Team aşama sürecini içeriden takip eder."
+            title={
+              <>
+                Teknofest&apos;te <span className="text-brand">Düzce&apos;yi</span> temsil eden takımlar
+              </>
+            }
+            description="Ziyaretçiler tüm takımların çalışma alanlarını ve kadrolarını inceleyebilir; takım üyeleri kendi takımlarının durumunu içeriden takip eder."
             action={
               <Link href="/teknofest" className={buttonStyles({ variant: "outline" })}>
                 Tüm takımlar ({teams.length}) <ArrowRight className="h-4 w-4" />
               </Link>
             }
           />
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {teams.slice(0, 5).map((team, i) => (
               <Reveal key={team.id} delay={i * 0.03}>
                 <TeamCard team={team} members={team.team_members} />
@@ -102,30 +126,29 @@ export default async function HomePage() {
             <Reveal delay={0.12}>
               <Link
                 href="/teknofest/takip"
-                className="group flex h-full flex-col justify-between rounded-xl border border-night bg-night p-6 text-white transition hover:bg-night-soft dark:border-line"
+                className="group flex h-full flex-col justify-between rounded-2xl border border-line bg-page p-6 shadow-card transition-all hover:border-brand hover:shadow-card-hover"
               >
                 <div>
-                  <div className="flex items-center justify-between font-mono text-xs text-white/60">
-                    <span>&lt;PIPELINE/&gt;</span>
-                    <Lock className="h-3.5 w-3.5 text-brand" />
-                  </div>
-                  <h3 className="mt-5 text-lg font-semibold tracking-tight">İç Durum Takibi Panosu</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-white/65">
-                    Başvurudan finale tüm rapor ve eleme aşamaları. Takım üyeleri kendi takımını, Core Team tüm
-                    takımların hattını görür.
+                  <span className="grid h-14 w-14 place-items-center rounded-2xl bg-brand-light text-brand">
+                    <Lock className="h-6 w-6" />
+                  </span>
+                  <h3 className="mt-6 text-xl font-bold text-ink transition-colors group-hover:text-brand">
+                    Teknofest Durum Takibi
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-ink-soft">
+                    Başvurudan finale tüm rapor ve eleme aşamaları. Bu pano yalnızca takım üyelerine ve yetkili ekibe
+                    açıktır.
                   </p>
                 </div>
 
-                <div className="mt-6 space-y-4">
-                  <div className="flex items-center gap-1.5 font-mono text-[11px]">
-                    <span className="rounded bg-white/10 px-2 py-0.5 text-emerald-400">✓ Başvuru</span>
-                    <span className="text-white/30">→</span>
-                    <span className="rounded bg-white/10 px-2 py-0.5 text-amber-300">● ÖTR</span>
-                    <span className="text-white/30">→</span>
-                    <span className="rounded bg-white/5 px-2 py-0.5 text-white/45">○ KTR</span>
+                <div className="mt-6 border-t border-line pt-4">
+                  <div className="flex flex-wrap gap-1.5 text-xs font-medium">
+                    <span className="rounded-md bg-success-light px-2.5 py-1 text-success">✓ Başvuru</span>
+                    <span className="rounded-md bg-warning-light px-2.5 py-1 text-warning">● ÖTR</span>
+                    <span className="rounded-md bg-surface px-2.5 py-1 text-muted">○ KTR</span>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 font-mono text-xs font-medium uppercase tracking-wider text-white group-hover:text-brand">
-                    Giriş yap ve hattı aç <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
+                  <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand">
+                    Giriş yap ve takip et <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
                   </span>
                 </div>
               </Link>
@@ -134,60 +157,48 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 04 / ICT Competition — cam efektli ikon kutuları yerine teknik şartname tablosu */}
+      {/* ICT Competition — hsdturkiye.com #vision özellik kartları stili */}
       <section className="mx-auto max-w-7xl px-5 py-20 lg:px-8">
-        <div className="overflow-hidden rounded-xl border border-line bg-card">
-          <div className="grid divide-y divide-line lg:grid-cols-[1.15fr_1fr] lg:divide-x lg:divide-y-0">
-            <div className="p-7 sm:p-10">
-              <SectionHeading
-                index="04"
-                eyebrow="Huawei ICT Competition"
-                title="Ulusal finalden global finale uzanan çalışma programı."
-                description="Çalışma grupları, çıkmış soru çözümleri ve akran mentorluğu ile uluslararası bilişim yarışmasına dönem boyunca düzenli hazırlanıyoruz."
-              />
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Link href="/ict-competition" className={buttonStyles({ size: "lg" })}>
-                  Programı incele <ArrowRight className="h-4 w-4" />
-                </Link>
-                <a
-                  href={siteConfig.joinUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={buttonStyles({ variant: "outline", size: "lg" })}
-                >
-                  Çalışma grubuna başvur <ArrowUpRight className="h-4 w-4" />
-                </a>
-              </div>
-            </div>
+        <SectionHeading
+          eyebrow="Huawei ICT Competition"
+          title="Ulusal finalden global finale birlikte hazırlanıyoruz"
+          description="Çalışma grupları, deneme sınavları ve akran mentorluğu ile uluslararası bilişim yarışmasına dönem boyunca hazırlanıyoruz."
+          action={
+            <Link href="/ict-competition" className={buttonStyles()}>
+              Yarışmayı incele <ArrowRight className="h-4 w-4" />
+            </Link>
+          }
+        />
 
-            <dl className="divide-y divide-line bg-page/50">
-              {ICT_SPECS.map((track) => (
-                <div key={track.code} className="grid grid-cols-[44px_1fr] items-baseline gap-3 px-6 py-4 sm:px-8">
-                  <dt className="font-mono text-xs font-semibold text-brand">{track.code}</dt>
-                  <dd>
-                    <p className="text-sm font-semibold text-ink">{track.title}</p>
-                    <p className="mt-0.5 text-xs leading-relaxed text-muted">{track.detail}</p>
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
+        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {ICT_CARDS.map(({ icon: Icon, tint, title, detail }) => (
+            <div
+              key={title}
+              className="rounded-3xl border border-line bg-card p-7 shadow-card transition-all hover:border-brand/50 hover:shadow-card-hover"
+            >
+              <span className={`mb-5 flex h-14 w-14 items-center justify-center rounded-2xl ${tint}`}>
+                <Icon className="h-6 w-6" />
+              </span>
+              <h3 className="text-xl font-bold text-ink">{title}</h3>
+              <p className="mt-2.5 text-sm leading-relaxed text-ink-soft">{detail}</p>
+            </div>
+          ))}
         </div>
       </section>
 
-      {/* Bize Katıl — büyük kırmızı blok yok; %8 vurgu kuralına uygun editoryal davet */}
+      {/* Bize Katıl */}
       <section className="mx-auto max-w-7xl px-5 pb-20 lg:px-8">
-        <div className="flex flex-col items-start justify-between gap-6 rounded-xl border border-line bg-card p-7 sm:p-10 lg:flex-row lg:items-center">
+        <div className="flex flex-col items-start justify-between gap-6 rounded-3xl border border-line bg-card p-8 shadow-card sm:p-10 lg:flex-row lg:items-center">
           <div>
-            <p className="font-mono text-xs uppercase tracking-wider text-muted">
-              <span className="font-semibold text-brand">&lt;JOIN/&gt;</span> · Açık Üyelik Çağrısı
-            </p>
-            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
-              Bölümün veya sınıfın fark etmez — üretime katıl.
+            <span className="inline-block rounded-md bg-brand-light px-2.5 py-1 text-xs font-semibold text-brand">
+              Açık Üyelik Çağrısı
+            </span>
+            <h2 className="mt-3 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+              Bölümün veya sınıfın fark etmez — aramıza katıl.
             </h2>
-            <p className="mt-2 max-w-[60ch] text-sm leading-relaxed text-muted">
-              Atölyelere katılmak, Teknofest takımlarında görev almak veya topluluk ekibinde yer almak için formu
-              doldurman yeterli.
+            <p className="mt-2 max-w-[60ch] text-sm leading-relaxed text-ink-soft">
+              Atölyelere katılmak, Teknofest takımlarında görev almak veya komitelerde yer almak için formu doldurman
+              yeterli.
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-3">

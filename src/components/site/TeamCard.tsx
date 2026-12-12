@@ -1,16 +1,17 @@
+import { Trophy, Users } from "lucide-react";
 import Link from "next/link";
+import { siteConfig } from "@/config/site";
 import type { Team, TeamMember } from "@/lib/types";
 import { TeamPhoto } from "./TeamAvatar";
 
 function initials(fullName: string) {
-  return fullName
-    .split(/\s+/)
-    .map((p) => p[0])
-    .slice(0, 2)
-    .join("")
-    .toLocaleUpperCase("tr-TR");
+  const parts = fullName.trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return "";
+  if (parts.length === 1) return parts[0].slice(0, 2).toLocaleUpperCase("tr-TR");
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toLocaleUpperCase("tr-TR");
 }
 
+/** hsdturkiye.com kart yapısıyla uyumlu Teknofest takım kartı */
 export function TeamCard({
   team,
   members,
@@ -25,55 +26,58 @@ export function TeamCard({
   return (
     <Link
       href={`/teknofest/${team.slug}`}
-      className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-line bg-card transition-colors duration-150 hover:border-ink/35"
+      className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-card shadow-card transition-all hover:border-brand hover:shadow-card-hover focus-visible:ring-2 focus-visible:ring-brand"
     >
-      {/* Hover'da beliren kırmızı < > köşe odak işaretleri */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute right-3 top-2.5 z-10 rounded bg-card/90 px-1.5 py-0.5 font-mono text-xs font-semibold text-brand opacity-0 ring-1 ring-line transition-opacity duration-150 group-hover:opacity-100"
-      >
-        &lt;/&gt;
-      </span>
+      <TeamPhoto
+        name={team.name}
+        photoUrl={team.photo_url}
+        className="h-48 aspect-auto border-b border-line/60"
+        imgClassName="transition-transform duration-500 group-hover:scale-105"
+      />
 
-      <TeamPhoto name={team.name} photoUrl={team.photo_url} className="border-b border-line" />
-
-      <div className="flex flex-1 flex-col p-5">
-        <p className="truncate font-mono text-[11px] uppercase tracking-wider text-brand">{team.category}</p>
-
-        <h3 className="mt-1.5 flex items-baseline justify-between gap-2 text-lg font-semibold tracking-tight text-ink">
-          <span>{team.name}</span>
-          <span
-            aria-hidden
-            className="font-mono text-xs font-normal text-muted transition-colors group-hover:text-brand"
-          >
-            &gt;
-          </span>
+      <div className="flex flex-grow flex-col p-5">
+        <h3 className="text-lg font-bold leading-snug text-ink transition-colors group-hover:text-brand">
+          {team.name}
         </h3>
 
-        {team.summary && <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted">{team.summary}</p>}
+        {team.summary && (
+          <p className="mt-2 flex-grow line-clamp-3 text-sm leading-relaxed text-ink-soft">{team.summary}</p>
+        )}
 
-        <div className="mt-auto flex items-center justify-between gap-3 border-t border-line pt-3.5 mt-4">
-          {members && members.length > 0 ? (
-            <div className="flex items-center gap-2 min-w-0">
+        <div className="mt-4 space-y-2 border-t border-line/70 pt-4 text-sm text-muted">
+          <p className="flex items-center gap-2">
+            <Trophy className="h-4 w-4 shrink-0 text-brand" />
+            <span className="truncate">{team.category}</span>
+          </p>
+
+          <div className="flex items-center justify-between gap-2">
+            <p className="flex items-center gap-2">
+              <Users className="h-4 w-4 shrink-0 text-brand" />
+              <span>{count !== undefined ? `${count} takım üyesi` : "Takım kadrosu"}</span>
+            </p>
+            {members && members.length > 0 && (
               <div className="flex -space-x-1.5">
                 {members.slice(0, 4).map((m) => (
                   <span
                     key={m.id}
                     title={m.full_name}
-                    className="grid h-6 w-6 place-items-center rounded border border-line bg-page font-mono text-[10px] font-medium text-ink-soft"
+                    className="grid h-6 w-6 place-items-center rounded-full border border-line bg-surface text-[10px] font-semibold text-ink-soft"
                   >
                     {initials(m.full_name)}
                   </span>
                 ))}
               </div>
-              <span className="truncate font-mono text-[11px] text-muted">{members.length} üye</span>
-            </div>
-          ) : (
-            <span className="font-mono text-[11px] text-muted">
-              {count !== undefined ? `${count} üye` : "Kadro"}
+            )}
+          </div>
+
+          <div className="flex flex-wrap gap-1.5 pt-1">
+            <span className="inline-block rounded-md bg-surface px-2.5 py-1 text-xs font-medium text-ink-soft">
+              {siteConfig.name}
             </span>
-          )}
-          <span className="shrink-0 font-mono text-[11px] text-muted">TF&apos;{team.season.slice(-2)}</span>
+            <span className="inline-block rounded-md bg-surface px-2.5 py-1 text-xs font-medium text-ink-soft">
+              Teknofest {team.season}
+            </span>
+          </div>
         </div>
       </div>
     </Link>

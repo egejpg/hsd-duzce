@@ -82,7 +82,7 @@ async function TrackingDashboard({ searchParams }: { searchParams: PageProps<"/t
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-card px-5 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-card px-5 py-4 shadow-card">
         <div>
           <p className="text-sm font-semibold text-ink">
             Merhaba{user.full_name ? ` ${user.full_name.split(" ")[0]}` : ""}
@@ -134,27 +134,30 @@ async function TrackingDashboard({ searchParams }: { searchParams: PageProps<"/t
  */
 function PipelineBoard({ title, teams }: { title: string; teams: TeamWithStages[] }) {
   return (
-    <section className="overflow-hidden rounded-xl border border-line bg-card">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface/45 px-5 py-3">
-        <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-ink">&lt;PIPELINE/&gt; {title}</h2>
-        <div className="flex items-center gap-3 font-mono text-[11px] text-muted">
-          <span className="inline-flex items-center gap-1">
-            <span className="h-2 w-2 rounded-xs bg-success" /> Geçti
+    <section>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-lg font-bold text-ink">{title}</h2>
+        <div className="flex items-center gap-3 text-xs font-medium text-muted">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-success" /> Geçti
           </span>
-          <span className="inline-flex items-center gap-1">
-            <span className="h-2 w-2 rounded-xs bg-warning" /> Devam
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-warning" /> Devam
           </span>
-          <span className="inline-flex items-center gap-1">
-            <span className="h-2 w-2 rounded-xs bg-brand" /> Elendi
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-brand" /> Elendi
           </span>
         </div>
       </div>
 
-      <div className="divide-y divide-line">
+      <div className="space-y-4">
         {teams.map((team) => {
           const summary = summarizeStages(team.team_stages);
           return (
-            <article key={team.id} className="p-5 sm:p-6">
+            <article
+              key={team.id}
+              className="rounded-2xl border border-line bg-card p-5 shadow-card transition-all hover:border-brand/60 hover:shadow-card-hover sm:p-6"
+            >
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="flex min-w-0 items-center gap-3.5">
                   <TeamAvatar name={team.name} logoUrl={team.logo_url} className="h-11 w-11 text-xs" />
@@ -217,17 +220,23 @@ function OtherTeams({ teams }: { teams: Team[] }) {
           <Lock className="h-3.5 w-3.5 text-brand" /> Süreç bilgileri yalnızca kendi üyelerine ve Core Team&apos;e açık
         </p>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {teams.map((team) => (
           <Link
             key={team.id}
             href={`/teknofest/${team.slug}`}
-            className="group overflow-hidden rounded-xl border border-line bg-card transition hover:border-ink/35"
+            className="group overflow-hidden rounded-2xl border border-line bg-card shadow-card transition-all hover:border-brand hover:shadow-card-hover"
           >
-            <TeamPhoto name={team.name} photoUrl={team.photo_url} className="border-b border-line" sizes="(min-width: 1024px) 25vw, 50vw" />
-            <div className="p-3.5">
-              <p className="text-sm font-semibold text-ink group-hover:text-brand">{team.name}</p>
-              <p className="mt-0.5 truncate font-mono text-[11px] text-muted">{team.category}</p>
+            <TeamPhoto
+              name={team.name}
+              photoUrl={team.photo_url}
+              className="border-b border-line/60"
+              imgClassName="transition-transform duration-500 group-hover:scale-105"
+              sizes="(min-width: 1024px) 25vw, 50vw"
+            />
+            <div className="p-4">
+              <p className="text-sm font-bold text-ink transition-colors group-hover:text-brand">{team.name}</p>
+              <p className="mt-1 truncate text-xs text-muted">{team.category}</p>
             </div>
           </Link>
         ))}

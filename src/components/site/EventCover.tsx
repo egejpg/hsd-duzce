@@ -1,15 +1,14 @@
 import Image from "next/image";
 import { cn, dateParts } from "@/lib/utils";
-import { BrandChevrons } from "./BrandChevrons";
 
-/** Etkinlik detay sayfası kapağı; görsel yoksa teknik ızgara + tarih kapağı üretir. */
+/** Etkinlik detay sayfası poster kartı (hsdturkiye.com detay kapağıyla uyumlu) */
 export function EventCover({
   title,
   coverUrl,
   startsAt,
   category,
   className,
-  sizes = "(min-width: 1024px) 33vw, 100vw",
+  sizes = "(min-width: 1024px) 1024px, 100vw",
   priority,
 }: {
   title: string;
@@ -22,21 +21,21 @@ export function EventCover({
 }) {
   const { day, month } = dateParts(startsAt);
   return (
-    <div className={cn("relative aspect-[16/9] overflow-hidden border border-line bg-surface", className)}>
+    <div className={cn("relative aspect-[16/9] overflow-hidden rounded-3xl border border-line bg-card shadow-card", className)}>
       {coverUrl ? (
         <Image src={coverUrl} alt={title} fill sizes={sizes} priority={priority} className="object-cover" />
       ) : (
-        <>
-          <div className="bg-blueprint absolute inset-0 opacity-60" />
-          <BrandChevrons className="absolute left-1/2 top-1/2 w-2/3 -translate-x-1/2 -translate-y-1/2 text-ink/[0.04]" />
-        </>
+        <div className="flex h-full w-full items-center justify-center bg-surface/50 p-10">
+          <Image src="/logo.svg" alt="HSD" width={280} height={84} className="h-20 w-auto dark:hidden" />
+          <Image src="/logo-white.svg" alt="HSD" width={280} height={84} className="hidden h-20 w-auto dark:block" />
+        </div>
       )}
-      <span className="absolute left-4 top-4 rounded border border-line bg-card/95 px-2.5 py-1 font-mono text-xs uppercase tracking-wider text-brand">
+      <span className="absolute left-4 top-4 rounded-full border border-line bg-card px-3.5 py-1 text-xs font-semibold text-brand shadow-xs">
         {category}
       </span>
-      <div className="absolute bottom-4 left-4 rounded-lg border border-line bg-card px-3 py-1.5 text-center font-mono">
-        <span className="block text-xl font-semibold leading-none text-ink">{day}</span>
-        <span className="mt-0.5 block text-[11px] font-medium uppercase text-brand">{month}</span>
+      <div className="absolute bottom-4 left-4 rounded-2xl border border-line bg-card px-3.5 py-2 text-center shadow-card">
+        <span className="block text-xl font-bold leading-none text-ink">{day}</span>
+        <span className="mt-0.5 block text-[11px] font-semibold uppercase text-brand">{month}</span>
       </div>
     </div>
   );

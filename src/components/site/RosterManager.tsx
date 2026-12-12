@@ -45,7 +45,7 @@ export function RosterManager({
   const candidates = profiles.filter((p) => p.email && !linkedIds.has(p.id));
 
   return (
-    <section className="rounded-xl border border-line bg-card p-6">
+    <section className="rounded-2xl border border-line bg-card p-6 shadow-card">
       <div className="mb-5">
         <h2 className="text-lg font-semibold text-ink">Takım kadrosu ve takip erişimi</h2>
         <p className="mt-0.5 text-sm text-muted">

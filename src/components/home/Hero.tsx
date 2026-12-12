@@ -1,109 +1,93 @@
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight, Calendar, MapPin } from "lucide-react";
 import Link from "next/link";
 import { buttonStyles } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
 import type { EventItem } from "@/lib/types";
-import { dateParts, formatTime } from "@/lib/utils";
+import { formatDate, formatTime } from "@/lib/utils";
 
 export function Hero({ upcoming }: { upcoming: EventItem[] }) {
   return (
     <section className="relative overflow-hidden border-b border-line bg-page">
-      <div
-        aria-hidden
-        className="bg-blueprint pointer-events-none absolute inset-0 opacity-50 [mask-image:radial-gradient(ellipse_at_top_right,black_15%,transparent_70%)]"
-      />
+      <div aria-hidden className="pointer-events-none absolute inset-0">
+        <div className="absolute -left-32 -top-32 h-[520px] w-[520px] rounded-full bg-brand/[0.06] blur-3xl" />
+      </div>
 
-      <div className="relative mx-auto grid max-w-7xl items-start gap-12 px-5 py-16 sm:py-20 lg:grid-cols-[1.2fr_0.95fr] lg:gap-14 lg:px-8 lg:py-24">
+      <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 py-16 sm:py-20 lg:grid-cols-[1.15fr_0.95fr] lg:gap-14 lg:px-8 lg:py-24">
         <div>
-          <p className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.12em] text-muted">
-            <span className="font-semibold text-brand">&lt;HSD&gt;</span>
-            <span aria-hidden className="text-line">
-              /
-            </span>
-            <span>{siteConfig.university}</span>
-          </p>
+          <span className="inline-flex items-center gap-2 rounded-full border border-line bg-card px-3.5 py-1 text-xs font-semibold text-ink-soft shadow-xs">
+            <span className="h-2 w-2 rounded-full bg-brand" />
+            {siteConfig.university}
+          </span>
 
-          <h1 className="mt-5 text-[2.35rem] font-semibold leading-[1.08] tracking-tight text-ink sm:text-[3.35rem]">
-            Teknolojiyi{" "}
-            <span className="inline-flex items-baseline whitespace-nowrap">
-              <span aria-hidden className="font-mono font-normal text-brand">
-                &lt;
-              </span>
-              <span className="px-1">birlikte</span>
-              <span aria-hidden className="font-mono font-normal text-brand">
-                &gt;
-              </span>
-            </span>{" "}
-            öğreniyor, takımlarla üretiyoruz.
+          <h1 className="mt-5 text-[2.4rem] font-extrabold leading-[1.1] tracking-tight text-ink sm:text-[3.4rem]">
+            HUAWEI Student Developers <span className="text-brand">Düzce</span>
           </h1>
 
-          <p className="mt-5 max-w-[58ch] text-base leading-relaxed text-muted sm:text-lg">
-            Atölyeler, Teknofest takımları ve Huawei ICT Competition çalışma gruplarıyla öğrencileri mühendislik
-            kültürü ve üretimle buluşturuyoruz.
+          <p className="mt-5 max-w-[58ch] text-base leading-relaxed text-ink-soft sm:text-lg">
+            Öncü teknolojilere ilgi duyan üniversite öğrencilerini atölyeler, Teknofest takımları ve Huawei ICT
+            Competition çalışma gruplarıyla bir araya getiriyor; birlikte öğrenip birlikte üretiyoruz.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Link href="/teknofest" className={buttonStyles({ size: "lg" })}>
-              Teknofest Takımları <ArrowRight className="h-4 w-4" />
+            <Link href="/etkinlikler" className={buttonStyles({ size: "lg" })}>
+              Etkinlikleri Keşfet <ArrowRight className="h-4 w-4" />
             </Link>
-            <Link href="/etkinlikler" className={buttonStyles({ variant: "outline", size: "lg" })}>
-              Etkinlik Takvimi
+            <Link href="/teknofest" className={buttonStyles({ variant: "outline", size: "lg" })}>
+              Teknofest Takımları
             </Link>
-            <a
-              href={siteConfig.joinUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ml-1 inline-flex items-center gap-1 font-mono text-xs font-medium uppercase tracking-wider text-ink-soft hover:text-brand"
-            >
-              Üyelik formu <ArrowUpRight className="h-3.5 w-3.5" />
-            </a>
           </div>
         </div>
 
-        {/* Ajanda */}
-        <div className="overflow-hidden rounded-xl border border-line bg-card">
-          <div className="flex items-center justify-between border-b border-line bg-surface/50 px-5 py-3">
-            <span className="font-mono text-xs font-medium uppercase tracking-wider text-ink-soft">
-              Yaklaşan Takvim ({upcoming.length})
+        {/* hsdturkiye.com yan panel kompakt etkinlik kartları */}
+        <div className="overflow-hidden rounded-2xl border border-line bg-card shadow-card">
+          <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
+            <h2 className="text-sm font-bold text-ink">Yaklaşan Etkinlikler</h2>
+            <span className="rounded-full bg-brand px-2.5 py-0.5 text-xs font-semibold text-white">
+              {upcoming.length} etkinlik
             </span>
-            <Link href="/etkinlikler" className="font-mono text-xs font-medium text-brand hover:underline">
-              tümü →
-            </Link>
           </div>
+
           {upcoming.length ? (
-            <ul className="divide-y divide-line">
+            <div className="space-y-3 p-4">
               {upcoming.slice(0, 3).map((event) => {
-                const { day, month } = dateParts(event.starts_at);
+                const isOnline = event.location.toLocaleLowerCase("tr-TR").includes("online");
                 return (
-                  <li key={event.id}>
-                    <Link
-                      href={`/etkinlikler/${event.slug}`}
-                      className="group grid grid-cols-[56px_1fr_auto] items-start gap-4 px-5 py-4 transition hover:bg-surface/60"
-                    >
-                      <div className="rounded border border-line bg-page px-2 py-1.5 text-center font-mono">
-                        <p className="text-lg font-semibold leading-none text-ink">{day}</p>
-                        <p className="mt-1 text-[10px] font-medium uppercase tracking-wider text-brand">{month}</p>
-                      </div>
-                      <div className="min-w-0">
-                        <span className="font-mono text-[11px] uppercase tracking-wider text-muted">
-                          {event.category} · {formatTime(event.starts_at)}
-                        </span>
-                        <p className="mt-0.5 font-medium leading-snug text-ink group-hover:text-brand">{event.title}</p>
-                        <p className="mt-1 truncate text-xs text-muted">{event.location}</p>
-                      </div>
-                      <span
-                        aria-hidden
-                        className="pt-1 font-mono text-xs text-brand opacity-0 transition group-hover:opacity-100"
-                      >
-                        &gt;
+                  <Link
+                    key={event.id}
+                    href={`/etkinlikler/${event.slug}`}
+                    className="group block rounded-xl border border-line bg-card p-4 transition-all hover:border-brand hover:shadow-card-hover"
+                  >
+                    <p className="line-clamp-2 text-sm font-semibold leading-snug text-ink transition-colors group-hover:text-brand">
+                      {event.title}
+                    </p>
+                    <div className="mt-2.5 flex flex-col gap-1.5 text-xs text-muted">
+                      <span className="flex items-center gap-1.5">
+                        <Calendar className="h-3.5 w-3.5 shrink-0 text-brand" />
+                        {formatDate(event.starts_at, { day: "numeric", month: "long" })} · {formatTime(event.starts_at)}
                       </span>
-                    </Link>
-                  </li>
+                      <span className="flex items-center gap-1.5">
+                        {isOnline ? (
+                          <span className="grid h-3.5 w-3.5 shrink-0 place-items-center rounded bg-brand text-[9px] font-bold text-white">
+                            @
+                          </span>
+                        ) : (
+                          <MapPin className="h-3.5 w-3.5 shrink-0 text-brand" />
+                        )}
+                        <span className="truncate">{event.location}</span>
+                      </span>
+                    </div>
+                  </Link>
                 );
               })}
-            </ul>
+              <Link
+                href="/etkinlikler"
+                className="block pt-1 text-center text-xs font-semibold text-brand hover:underline"
+              >
+                Tüm etkinlikleri gör →
+              </Link>
+            </div>
           ) : (
-            <p className="px-5 py-8 text-sm text-muted">Yeni dönem etkinlikleri yakında duyurulacak.</p>
+            <p className="px-5 py-10 text-center text-sm text-muted">Yeni dönem etkinlikleri yakında duyurulacak.</p>
           )}
         </div>
       </div>
