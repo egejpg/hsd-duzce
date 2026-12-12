@@ -29,29 +29,34 @@ Supabase bağlanmadan site **demo modunda** çalışır: `src/data/sample.ts` i�
 
 | Rol | Ne yapabilir? |
 |---|---|
-| Ziyaretçi | Herkese açık sayfaları görür. Aşama durumlarını **göremez**. |
-| Üye (kayıtlı hesap) | Kendi takımının sürecini görür; diğer takımların yalnızca adı, fotoğrafı ve kategorisi görünür. |
-| Takım kaptanı | Kendi takımının aşamalarını (durum, not, son tarih) günceller. |
-| Yönetici (`admin`) | Her şeyi görür ve yönetir (etkinlik, takım, aşama, kadro, erişim, kullanıcı, ekip, istatistik). |
+| Ziyaretçi | Herkese açık sayfaları görür (takım isimleri, katıldıkları alan, üyeler, etkinlikler). Aşama durumlarını **göremez**. |
+| Üye (`member`) | Hesabının bağlı olduğu takım(lar)ın yarışma aşamalarını ve aşama geçmişini görür; diğer takımların yalnızca adı, fotoğrafı ve kategorisi görünür. |
+| Takım kaptanı (`is_captain`) | Kendi takımının aşamalarını (durum, not, son tarih) ve takım kadrosunu günceller; üyeleri e-postayla hesaplarına bağlayabilir. |
+| Core Team (`core`) | Tüm takımların yarışma aşamalarını ve son hareketlerini **salt okunur** olarak takip eder. |
+| Yönetici (`admin`) | Her şeyi görür ve yönetir (etkinlik, takım, aşama, kadro, kaptanlık, kullanıcı rolleri, yönetim ekibi, istatistik). |
 
-Kurallar hem uygulamada hem de veritabanında (**Row Level Security**) uygulanır: `supabase/migrations/0001_init.sql`.
+**Kadro = erişim:** Takım kadrosuna eklenen bir üye e-posta adresiyle kullanıcı hesabına bağlandığında kendi hesabını kullanır (adı profilinden otomatik alınır ve güncellenir) ve takımının durum takibini görür. Henüz kayıtlı değilse davet saklanır; aynı e-postayla kayıt olup doğruladığında hesabı otomatik bağlanır.
+
+Kurallar hem uygulamada hem de veritabanında (**Row Level Security** + koruma tetikleyicileri) uygulanır: `supabase/migrations/0001_init.sql`.
 
 ## Supabase kurulumu
 
-1. [supabase.com](https://supabase.com) üzerinde ücretsiz bir proje oluşturun.
+1. [supabase.com](https://supabase.com) üzerinde yeni bir proje oluşturun (bölge önerisi: **Frankfurt / eu-central-1**).
 2. **SQL Editor**'de sırasıyla çalıştırın:
-   - `supabase/migrations/0001_init.sql` (tablolar, RLS kuralları, görsel deposu)
-   - `supabase/seed.sql` (örnek veriler; istemiyorsanız atlayın)
+   - `supabase/migrations/0001_init.sql` (tablolar, roller, koruma tetikleyicileri, RLS kuralları, `media` görsel deposu)
+   - `supabase/seed.sql` (örnek veriler; sıfırdan boş başlamak istiyorsanız atlayın)
 3. `.env.example` dosyasını `.env.local` olarak kopyalayın, **Project Settings → API** sayfasındaki URL ve *publishable key* değerlerini yazın.
 4. **Authentication → URL Configuration**:
    - *Site URL*: sitenin adresi (ör. `https://hsdduzce.com`, geliştirmede `http://localhost:3000`)
    - *Redirect URLs*: `http://localhost:3000/auth/callback` ve `https://<alan-adınız>/auth/callback`
-5. Sunucuyu yeniden başlatın, siteden **kayıt olun** ve kendinizi yönetici yapın:
+5. *(Yayına çıkmadan önce önerilir)* **Authentication → Emails → SMTP Settings**: Supabase'in yerleşik e-posta servisi saatlik düşük limitlidir; Resend vb. ücretsiz bir SMTP bağlayın.
+6. Sunucuyu yeniden başlatın, siteden **kayıt olun** ve kendinizi yönetici yapın:
    ```sql
    update public.profiles set role = 'admin' where email = 'siz@ornek.com';
    ```
-6. Artık `/admin` adresinden her şeyi yönetebilirsiniz. Üyeler kayıt olduktan sonra
-   **Admin → Teknofest Takımları → (takım) → Takip erişimi** bölümünden takımlarına eklenir.
+7. Artık `/admin` adresinden her şeyi yönetebilirsiniz:
+   - **Admin → Kullanıcılar**'dan Core Team üyelerine `Core Team` rolü verin.
+   - **Admin → Teknofest Takımları → (takım)** sayfasındaki **Takım kadrosu ve takip erişimi** bölümünden üyeleri e-postalarıyla ekleyin (veya kayıtlı kullanıcı listesinden seçin) ve takım kaptanını işaretleyin. Kaptanlar kendi takım sayfalarından kadrolarını yönetmeye devam edebilir.
 
 ## Sık yapılacak değişiklikler
 

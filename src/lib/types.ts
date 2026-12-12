@@ -1,5 +1,6 @@
 export type StageStatus = "not_started" | "in_progress" | "passed" | "failed";
-export type UserRole = "admin" | "member";
+/** admin: her şey · core: tüm takımların takibini görür (salt okunur) · member: kendi takımı */
+export type UserRole = "admin" | "core" | "member";
 
 export type EventItem = {
   id: string;
@@ -32,13 +33,38 @@ export type Team = {
   sort_order: number;
 };
 
+/** Kadro satırının herkese açık kısmı (ziyaretçiler hesap bağlantısını görmez) */
 export type TeamMember = {
   id: string;
   team_id: string;
   full_name: string;
   role: string;
   linkedin_url: string | null;
+  is_captain: boolean;
   sort_order: number;
+};
+
+/** Kadro yönetimi (kaptan / admin): hesap bağlantısı ve bekleyen davet */
+export type RosterMember = TeamMember & {
+  profile_id: string | null;
+  invite_email: string | null;
+};
+
+export type StageUpdate = {
+  id: number;
+  team_id: string;
+  stage_id: string | null;
+  stage_title: string;
+  actor_id: string | null;
+  actor_name: string | null;
+  old_status: StageStatus | null;
+  new_status: StageStatus;
+  old_due_date: string | null;
+  new_due_date: string | null;
+  note: string | null;
+  note_changed: boolean;
+  created_at: string;
+  teams?: { name: string; slug: string } | null;
 };
 
 export type TeamStage = {

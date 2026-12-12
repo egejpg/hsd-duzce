@@ -19,9 +19,9 @@ export function SetupGuide() {
     </>,
   ];
   return (
-    <div className="mx-auto max-w-2xl rounded-3xl border border-line bg-white p-8 shadow-card">
-      <span className="grid h-12 w-12 place-items-center rounded-2xl bg-brand-light text-brand">
-        <Database className="h-6 w-6" />
+    <div className="mx-auto max-w-2xl rounded-xl border border-line bg-card p-8">
+      <span className="grid h-10 w-10 place-items-center rounded-lg border border-line bg-page text-brand">
+        <Database className="h-5 w-5" />
       </span>
       <h1 className="mt-5 text-2xl font-bold text-ink">Supabase bağlantısı gerekiyor</h1>
       <p className="mt-2 text-sm text-muted">
@@ -30,7 +30,7 @@ export function SetupGuide() {
       <ol className="mt-6 space-y-3">
         {steps.map((s, i) => (
           <li key={i} className="flex gap-3 text-sm text-ink-soft [&_code]:rounded [&_code]:bg-surface [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-xs [&_code]:text-ink">
-            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand text-xs font-bold text-white">
+            <span className="grid h-6 w-6 shrink-0 place-items-center rounded bg-brand font-mono text-xs font-semibold text-white">
               {i + 1}
             </span>
             <span className="pt-0.5">{s}</span>

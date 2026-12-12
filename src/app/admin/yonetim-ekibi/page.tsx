@@ -14,7 +14,7 @@ function MemberFields({ m, order }: { m?: BoardMember; order: number }) {
       <div className="grid gap-3 sm:grid-cols-2">
         {m && <input type="hidden" name="id" value={m.id} />}
         <Field label="Ad soyad" name="full_name" required defaultValue={m?.full_name} />
-        <Field label="Görev" name="title" required defaultValue={m?.title} placeholder="Kulüp Başkanı" />
+        <Field label="Görev" name="title" required defaultValue={m?.title} placeholder="Kampüs Elçisi, Organizasyon Komite Lideri…" />
         <Field label="LinkedIn" name="linkedin_url" type="url" defaultValue={m?.linkedin_url} />
         <Field label="Sıra" name="sort_order" type="number" defaultValue={m?.sort_order ?? order} />
       </div>
@@ -29,9 +29,9 @@ export default async function AdminBoardPage() {
       <AdminPageHeader title="Yönetim ekibi" description="“Bizi Tanıyın” sayfasında görünen ekip." />
       <div className="space-y-3">
         {board.map((m) => (
-          <details key={m.id} className="group rounded-3xl border border-line bg-white shadow-card">
+          <details key={m.id} className="group rounded-xl border border-line bg-card">
             <summary className="flex cursor-pointer list-none items-center gap-3 px-5 py-4">
-              <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-xl bg-brand-light text-sm font-bold text-brand">
+              <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-lg border border-line bg-surface font-mono text-sm font-semibold text-ink-soft">
                 {m.photo_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={m.photo_url} alt="" className="h-full w-full object-cover" />

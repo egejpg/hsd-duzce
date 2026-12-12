@@ -76,7 +76,7 @@ export function Checkbox({
   className,
 }: Omit<Base, "required"> & { defaultChecked?: boolean }) {
   return (
-    <label className={cn("flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-white p-3.5", className)}>
+    <label className={cn("flex cursor-pointer items-start gap-3 rounded-lg border border-line bg-card p-3.5", className)}>
       <input
         type="checkbox"
         name={name}
@@ -129,7 +129,7 @@ export function Card({
   className?: string;
 }) {
   return (
-    <section className={cn("rounded-3xl border border-line bg-white p-6 shadow-card", className)}>
+    <section className={cn("rounded-xl border border-line bg-card p-6", className)}>
       {(title || action) && (
         <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
           <div>

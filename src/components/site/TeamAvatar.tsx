@@ -10,7 +10,7 @@ export function teamInitials(name: string) {
     .toLocaleUpperCase("tr-TR");
 }
 
-/** Takım logosu; yoksa baş harfler */
+/** Takım logosu; yoksa mono baş harfler */
 export function TeamAvatar({
   name,
   logoUrl,
@@ -23,7 +23,7 @@ export function TeamAvatar({
   return (
     <div
       className={cn(
-        "relative grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-xl border border-line bg-white text-base font-bold text-ink-soft",
+        "relative grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-lg border border-line bg-card font-mono text-sm font-semibold text-ink-soft",
         className,
       )}
     >
@@ -32,7 +32,7 @@ export function TeamAvatar({
   );
 }
 
-/** Takım fotoğrafı; yoksa sade bir yer tutucu */
+/** Takım fotoğrafı; yoksa teknik ızgara + mono kısaltma */
 export function TeamPhoto({
   name,
   photoUrl,
@@ -47,12 +47,12 @@ export function TeamPhoto({
   priority?: boolean;
 }) {
   return (
-    <div className={cn("relative aspect-[4/3] overflow-hidden bg-surface", className)}>
+    <div className={cn("relative aspect-[16/10] overflow-hidden bg-surface", className)}>
       {photoUrl ? (
         <Image src={photoUrl} alt={`${name} takım fotoğrafı`} fill sizes={sizes} priority={priority} className="object-cover" />
       ) : (
-        <div className="absolute inset-0 grid place-items-center">
-          <span className="text-5xl font-bold tracking-tight text-ink/10">{teamInitials(name)}</span>
+        <div className="bg-blueprint absolute inset-0 grid place-items-center">
+          <span className="font-mono text-3xl font-semibold tracking-tight text-ink/20">&lt;{teamInitials(name)}&gt;</span>
         </div>
       )}
     </div>

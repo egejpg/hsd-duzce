@@ -1,40 +1,89 @@
 @import "tailwindcss";
 
+/* Karanlık tema: <html data-theme="dark"> iken dark: varyantı çalışır */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 /* ------------------------------------------------------------------
-   HSD Düzce tasarım sistemi
-   Beyaz ağırlıklı · kırmızı vurgu · siyah gerektiğinde
+   HSD Düzce Tasarım Sistemi — "Sözdizimi" (< >)
+   Göz yormayan sıcak kağıt / kömür zeminler · 1px çizgiler ·
+   HSD kırmızısı yalnızca birincil vurgu ve < > odak işaretlerinde (%8 sınırı)
 ------------------------------------------------------------------- */
 @theme {
-  --color-brand: #b52c36; /* logodaki kırmızı */
+  --color-brand: #b52c36;
   --color-brand-dark: #93212a;
-  --color-brand-light: #f8e8e9;
-  --color-brand-50: #fcf5f5;
+  --color-brand-light: #f3e2e3;
+  --color-brand-50: #f9eff0;
 
-  --color-ink: #0f0f10;
-  --color-ink-soft: #3d3d42;
-  --color-muted: #6b6b73;
-  --color-line: #ececef;
-  --color-surface: #f7f7f8;
+  --color-page: #f7f6f3; /* sıcak kırık beyaz sayfa zemini */
+  --color-card: #ffffff; /* kart / panel zemini */
+  --color-surface: #efece6; /* ikincil gömülü yüzey */
+  --color-line: #e2dfd7; /* 1px ince ayırıcı çizgi */
 
-  --color-success: #15803d;
-  --color-success-light: #e8f6ed;
-  --color-warning: #b45309;
-  --color-warning-light: #fdf3e2;
+  --color-night: #16161a;
+  --color-night-soft: #232329;
 
-  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #16161a;
+  --color-ink-soft: #3d3d43;
+  --color-muted: #666560; /* WCAG AA kontrast */
 
-  --shadow-card: 0 1px 2px rgb(15 15 16 / 0.04), 0 4px 16px rgb(15 15 16 / 0.05);
-  --shadow-card-hover: 0 2px 4px rgb(15 15 16 / 0.05), 0 12px 32px rgb(15 15 16 / 0.09);
+  --color-success: #166534;
+  --color-success-light: #e6f4ea;
+  --color-warning: #9a4a06;
+  --color-warning-light: #fbf0df;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Gölge yerine 1px çizgi ve ton farkı; gölge yalnızca açılır menülerde */
+  --shadow-card: 0 0 0 0 transparent;
+  --shadow-card-hover: 0 12px 28px -10px rgb(22 22 26 / 0.14);
+}
+
+/* ---------- Karanlık tema (sıcak kömür, saf siyah değil) ---------- */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-brand: #d94853;
+  --color-brand-dark: #b52c36;
+  --color-brand-light: #34181b;
+  --color-brand-50: #241315;
+
+  --color-page: #121214;
+  --color-card: #18181c;
+  --color-surface: #202026;
+  --color-line: #2c2c34;
+
+  --color-night: #1c1c22;
+  --color-night-soft: #26262e;
+
+  --color-ink: #f2f1ed;
+  --color-ink-soft: #c9c8c2;
+  --color-muted: #94938d;
+
+  --color-success: #4ade80;
+  --color-success-light: #13281b;
+  --color-warning: #f5a623;
+  --color-warning-light: #2b1f0f;
+
+  --shadow-card: 0 0 0 0 transparent;
+  --shadow-card-hover: 0 14px 32px -10px rgb(0 0 0 / 0.55);
 }
 
 html {
   scroll-behavior: smooth;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 body {
-  background: #ffffff;
+  background: var(--color-page);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  transition: background-color 0.18s ease, color 0.18s ease;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -43,18 +92,20 @@ body {
   color: #fff;
 }
 
-/* İnce noktalı arka plan deseni */
-.bg-dots {
-  background-image: radial-gradient(rgb(181 44 54 / 0.14) 1px, transparent 1px);
-  background-size: 22px 22px;
+/* İnce mühendislik ızgarası (yalnızca seçili başlıklarda hafif doku) */
+.bg-blueprint {
+  background-image:
+    linear-gradient(to right, var(--color-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-line) 1px, transparent 1px);
+  background-size: 40px 40px;
 }
 
-/* Form öğeleri için ortak stil */
+/* Form öğeleri (köşe ölçeği: 8px) */
 @layer components {
   .input {
-    @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted/70 focus:border-brand focus:ring-4 focus:ring-brand/10 disabled:opacity-60;
+    @apply w-full rounded-lg border border-line bg-card px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted/70 focus:border-brand focus:ring-2 focus:ring-brand/15 disabled:opacity-60;
   }
   .label {
-    @apply mb-1.5 block text-sm font-medium text-ink-soft;
+    @apply mb-1.5 block text-xs font-medium tracking-wide text-ink-soft;
   }
 }

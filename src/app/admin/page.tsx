@@ -30,13 +30,13 @@ export default async function AdminHome() {
           <Link
             key={label}
             href={href}
-            className="group rounded-3xl border border-line bg-white p-5 shadow-card transition hover:-translate-y-0.5 hover:shadow-card-hover"
+            className="group rounded-xl border border-line bg-card p-5 transition hover:border-ink/35"
           >
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-light text-brand transition group-hover:bg-brand group-hover:text-white">
-              <Icon className="h-5 w-5" />
+            <span className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-page text-brand">
+              <Icon className="h-4 w-4" />
             </span>
-            <p className="mt-4 text-3xl font-bold text-ink">{value}</p>
-            <p className="text-sm text-muted">{label}</p>
+            <p className="mt-4 font-mono text-3xl font-semibold text-ink">{value}</p>
+            <p className="text-xs text-muted">{label}</p>
           </Link>
         ))}
       </div>
@@ -84,7 +84,7 @@ export default async function AdminHome() {
               <Link
                 key={href}
                 href={href}
-                className="group flex items-center gap-3 rounded-2xl border border-line px-4 py-3 text-sm font-medium text-ink transition hover:border-brand/40"
+                className="group flex items-center gap-3 rounded-lg border border-line px-4 py-3 text-sm font-medium text-ink transition hover:border-ink/35"
               >
                 <Icon className="h-4 w-4 text-brand" />
                 {label}

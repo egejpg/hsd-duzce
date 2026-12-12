@@ -1,16 +1,17 @@
-import { ArrowRight, Lock, ShieldAlert, ShieldCheck, UsersRound } from "lucide-react";
+import { ArrowRight, Eye, Lock, ShieldAlert, ShieldCheck, UsersRound } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { DemoBanner } from "@/components/site/DemoBanner";
+import { StageActivityFeed } from "@/components/site/StageActivityFeed";
 import { StageProgress } from "@/components/site/StageProgress";
 import { StatusBadge } from "@/components/site/StatusBadge";
 import { TeamAvatar, TeamPhoto } from "@/components/site/TeamAvatar";
 import { PageHeader } from "@/components/ui/SectionHeading";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, seesAllTeams } from "@/lib/auth";
 import { getTeams } from "@/lib/data/public";
-import { getDemoTrackedTeams, getTrackedTeams } from "@/lib/data/tracking";
+import { getDemoActivity, getDemoTrackedTeams, getStageActivity, getTrackedTeams } from "@/lib/data/tracking";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import type { Team, TeamWithStages } from "@/lib/types";
 import { summarizeStages } from "@/lib/utils";
@@ -24,12 +25,12 @@ export default function TrackingPage(props: PageProps<"/teknofest/takip">) {
   return (
     <>
       <PageHeader
-        eyebrow="Üyelere özel"
+        eyebrow="İç Süreç Panosu"
         title="Teknofest durum takibi"
-        description="Takımların başvurudan finale kadar tüm aşamaları tek ekranda. Kaptanlar aşamaları güncelleyebilir."
+        description="Başvurudan finale tüm rapor ve eleme adımları. Takım üyeleri kendi takımlarını, Core Team üyeleri tüm takımların hattını karşılaştırmalı olarak takip eder."
       />
       <section className="mx-auto max-w-7xl px-5 py-12 lg:px-8">
-        <Suspense fallback={<GridSkeleton />}>
+        <Suspense fallback={<BoardSkeleton />}>
           <TrackingDashboard searchParams={props.searchParams} />
         </Suspense>
       </section>
@@ -39,18 +40,18 @@ export default function TrackingPage(props: PageProps<"/teknofest/takip">) {
 
 async function TrackingDashboard({ searchParams }: { searchParams: PageProps<"/teknofest/takip">["searchParams"] }) {
   if (!isSupabaseConfigured) {
-    // Demo: ilk iki takımın üyesiymiş gibi göster
     const demo = getDemoTrackedTeams();
+    const myDemo = demo.slice(0, 2).map((t, i) => ({ ...t, can_edit: i === 0 }));
+    const myIds = new Set(myDemo.map((t) => t.id));
+    const activity = getDemoActivity().filter((a) => myIds.has(a.team_id));
     return (
-      <div className="space-y-12">
+      <div className="space-y-10">
         <DemoBanner>
-          <strong>Demo modu:</strong> Örnek veriler gösteriliyor. Burada ilk iki takımın üyesiymiş gibi görünüyorsun;
-          diğer takımların yalnızca adı, fotoğrafı ve kategorisi görünür.
+          <strong>Demo modu:</strong> Örnek veriler gösteriliyor. Burada ilk iki takımın üyesiymiş gibi görünüyorsun
+          (birincisinde kaptan yetkisiyle). Core Team rolündeki hesaplar tüm takımların hattını tek tabloda görür.
         </DemoBanner>
-        <section>
-          <SectionTitle>Takımların</SectionTitle>
-          <TeamsGrid teams={demo.slice(0, 2).map((t, i) => ({ ...t, can_edit: i === 0 }))} />
-        </section>
+        <PipelineBoard title="Takımlarının Süreç Hattı" teams={myDemo} />
+        <StageActivityFeed items={activity} showTeam />
         <OtherTeams teams={demo.slice(2)} />
       </div>
     );
@@ -59,58 +60,150 @@ async function TrackingDashboard({ searchParams }: { searchParams: PageProps<"/t
   const user = await getCurrentUser();
   if (!user) redirect("/giris?next=/teknofest/takip");
 
-  const [{ yetki }, teams, allTeams] = await Promise.all([searchParams, getTrackedTeams(user), getTeams()]);
+  const [{ yetki }, teams, allTeams, activity] = await Promise.all([
+    searchParams,
+    getTrackedTeams(user),
+    getTeams(),
+    getStageActivity({ limit: 10 }),
+  ]);
+
   const isAdmin = user.role === "admin";
+  const isCore = user.role === "core";
+  const allVisible = seesAllTeams(user);
   const mine = new Set(teams.map((t) => t.id));
-  const others = isAdmin ? [] : allTeams.filter((t) => !mine.has(t.id));
+  const others = allVisible ? [] : allTeams.filter((t) => !mine.has(t.id));
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-10">
       {yetki === "yok" && (
-        <div className="flex items-start gap-3 rounded-2xl border border-brand/20 bg-brand-50 px-4 py-3 text-sm text-brand">
+        <div className="flex items-start gap-3 rounded-lg border border-brand/30 bg-brand-50 px-4 py-3 text-sm text-brand">
           <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
           Yönetim paneline erişim yetkin yok.
         </div>
       )}
-      <div className="flex flex-wrap items-center justify-between gap-4">
+
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-card px-5 py-4">
         <div>
-          <p className="text-lg font-semibold text-ink">Merhaba{user.full_name ? ` ${user.full_name.split(" ")[0]}` : ""}</p>
-          <p className="flex items-center gap-1.5 text-sm text-muted">
-            <ShieldCheck className="h-4 w-4 text-brand" />
+          <p className="text-sm font-semibold text-ink">
+            Merhaba{user.full_name ? ` ${user.full_name.split(" ")[0]}` : ""}
+          </p>
+          <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted">
+            {isCore ? <Eye className="h-3.5 w-3.5 text-brand" /> : <ShieldCheck className="h-3.5 w-3.5 text-brand" />}
             {isAdmin
-              ? "Yönetici olarak tüm takımları görüyorsun."
-              : `${teams.length} takımın sürecini görebilirsin. Diğer takımların yalnızca genel bilgileri görünür.`}
+              ? "Yönetici olarak tüm takımların sürecini görüyor ve düzenleyebiliyorsun."
+              : isCore
+                ? "Core Team üyesi olarak tüm takımların sürecini salt okunur görüntülüyorsun."
+                : `${teams.length} takımın sürecini görebilirsin. Diğer takımların yalnızca genel bilgileri görünür.`}
           </p>
         </div>
-        {isAdmin && (
-          <Link href="/admin/takimlar" className="text-sm font-semibold text-brand hover:underline">
-            Takımları yönet →
-          </Link>
-        )}
+        <div className="flex items-center gap-3 font-mono text-xs">
+          <span className="rounded border border-line bg-page px-2.5 py-1 uppercase text-ink-soft">
+            ROL: {isAdmin ? "YÖNETİCİ" : isCore ? "CORE TEAM" : "ÜYE"}
+          </span>
+          {isAdmin && (
+            <Link href="/admin/takimlar" className="font-semibold text-brand hover:underline">
+              Takımları yönet →
+            </Link>
+          )}
+        </div>
       </div>
 
       {teams.length ? (
-        <section>
-          {!isAdmin && <SectionTitle>Takımların</SectionTitle>}
-          <TeamsGrid teams={teams} />
-        </section>
+        <PipelineBoard title={allVisible ? `Tüm Takımlar (${teams.length})` : "Takımların"} teams={teams} />
       ) : (
-        <div className="flex flex-col items-center rounded-3xl border border-dashed border-line bg-surface/50 px-6 py-16 text-center">
-          <UsersRound className="h-10 w-10 text-muted" />
-          <p className="mt-4 font-semibold text-ink">Henüz bir takıma eklenmedin</p>
+        <div className="flex flex-col items-center rounded-xl border border-dashed border-line bg-card px-6 py-14 text-center">
+          <UsersRound className="h-8 w-8 text-muted" />
+          <p className="mt-3 font-semibold text-ink">Henüz bir takıma bağlanmadın</p>
           <p className="mt-1 max-w-md text-sm text-muted">
-            Hesabın oluşturuldu. Bir yönetici seni takımına eklediğinde takımının süreci burada görünecek.
+            Hesabın oluşturuldu. Takım kaptanın veya bir yönetici seni e-posta adresinle takım kadrosuna eklediğinde
+            takımının süreci burada görünecek.
           </p>
         </div>
       )}
+
+      <StageActivityFeed items={activity} showTeam />
 
       <OtherTeams teams={others} />
     </div>
   );
 }
 
-function SectionTitle({ children }: { children: React.ReactNode }) {
-  return <h2 className="mb-5 text-xl font-bold text-ink">{children}</h2>;
+/**
+ * CI/CD Pipeline tablosu: takımlar alt alta hizalanır, Core Team tek bakışta
+ * hangi takım hangi raporda veya aşamada karşılaştırabilir.
+ */
+function PipelineBoard({ title, teams }: { title: string; teams: TeamWithStages[] }) {
+  return (
+    <section className="overflow-hidden rounded-xl border border-line bg-card">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface/45 px-5 py-3">
+        <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-ink">&lt;PIPELINE/&gt; {title}</h2>
+        <div className="flex items-center gap-3 font-mono text-[11px] text-muted">
+          <span className="inline-flex items-center gap-1">
+            <span className="h-2 w-2 rounded-xs bg-success" /> Geçti
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <span className="h-2 w-2 rounded-xs bg-warning" /> Devam
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <span className="h-2 w-2 rounded-xs bg-brand" /> Elendi
+          </span>
+        </div>
+      </div>
+
+      <div className="divide-y divide-line">
+        {teams.map((team) => {
+          const summary = summarizeStages(team.team_stages);
+          return (
+            <article key={team.id} className="p-5 sm:p-6">
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div className="flex min-w-0 items-center gap-3.5">
+                  <TeamAvatar name={team.name} logoUrl={team.logo_url} className="h-11 w-11 text-xs" />
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Link
+                        href={`/teknofest/${team.slug}#takip`}
+                        className="truncate text-base font-semibold text-ink hover:text-brand"
+                      >
+                        {team.name}
+                      </Link>
+                      {team.can_edit && (
+                        <span className="rounded border border-brand/30 bg-brand-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-brand">
+                          Kaptan / Yetkili
+                        </span>
+                      )}
+                    </div>
+                    <p className="truncate font-mono text-xs text-muted">{team.category}</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <span className="font-mono text-sm font-semibold text-ink">%{summary.percent}</span>
+                  <StatusBadge status={summary.overall} />
+                  <Link
+                    href={`/teknofest/${team.slug}#takip`}
+                    className="inline-flex items-center gap-1 rounded-lg border border-line bg-page px-3 py-1.5 font-mono text-xs font-medium text-ink transition hover:border-brand hover:text-brand"
+                  >
+                    {team.can_edit ? "Yönet" : "Detay"} <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              </div>
+
+              <div className="mt-4">
+                <StageProgress stages={team.team_stages} />
+              </div>
+
+              {summary.current?.note && (
+                <p className="mt-3 rounded-r-lg border-l-2 border-brand bg-page px-3 py-2 text-xs text-ink-soft">
+                  <span className="font-mono font-semibold text-ink">{summary.current.title}:</span>{" "}
+                  {summary.current.note}
+                </p>
+              )}
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  );
 }
 
 /** Diğer takımlar: yalnızca varlık, fotoğraf ve yarışma kategorisi — süreç gizli */
@@ -118,23 +211,23 @@ function OtherTeams({ teams }: { teams: Team[] }) {
   if (!teams.length) return null;
   return (
     <section>
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
-        <SectionTitle>Diğer takımlar</SectionTitle>
-        <p className="mb-5 flex items-center gap-1.5 text-sm text-muted">
-          <Lock className="h-3.5 w-3.5" /> Süreç bilgileri yalnızca takım üyelerine ve yetkililere açık
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+        <h2 className="text-lg font-semibold text-ink">Diğer kulüp takımları</h2>
+        <p className="flex items-center gap-1.5 font-mono text-xs text-muted">
+          <Lock className="h-3.5 w-3.5 text-brand" /> Süreç bilgileri yalnızca kendi üyelerine ve Core Team&apos;e açık
         </p>
       </div>
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {teams.map((team) => (
           <Link
             key={team.id}
             href={`/teknofest/${team.slug}`}
-            className="group overflow-hidden rounded-2xl border border-line bg-white transition hover:border-ink/15"
+            className="group overflow-hidden rounded-xl border border-line bg-card transition hover:border-ink/35"
           >
-            <TeamPhoto name={team.name} photoUrl={team.photo_url} sizes="(min-width: 1024px) 25vw, 50vw" />
-            <div className="p-4">
-              <p className="font-semibold text-ink group-hover:text-brand">{team.name}</p>
-              <p className="mt-0.5 truncate text-sm text-muted">{team.category}</p>
+            <TeamPhoto name={team.name} photoUrl={team.photo_url} className="border-b border-line" sizes="(min-width: 1024px) 25vw, 50vw" />
+            <div className="p-3.5">
+              <p className="text-sm font-semibold text-ink group-hover:text-brand">{team.name}</p>
+              <p className="mt-0.5 truncate font-mono text-[11px] text-muted">{team.category}</p>
             </div>
           </Link>
         ))}
@@ -143,67 +236,11 @@ function OtherTeams({ teams }: { teams: Team[] }) {
   );
 }
 
-function TeamsGrid({ teams }: { teams: TeamWithStages[] }) {
+function BoardSkeleton() {
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
-      {teams.map((team) => {
-        const summary = summarizeStages(team.team_stages);
-        return (
-          <article key={team.id} className="flex flex-col rounded-2xl border border-line bg-white p-6">
-            <div className="flex items-start gap-4">
-              <TeamAvatar name={team.name} logoUrl={team.logo_url} className="h-12 w-12 text-base" />
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="truncate text-lg font-semibold text-ink">{team.name}</h2>
-                  {team.can_edit && (
-                    <span className="rounded-full bg-ink px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
-                      Düzenleyebilirsin
-                    </span>
-                  )}
-                </div>
-                <p className="truncate text-sm text-muted">{team.category}</p>
-              </div>
-              <StatusBadge status={summary.overall} />
-            </div>
-
-            <div className="mt-6 flex items-end justify-between text-sm">
-              <span className="text-muted">
-                Güncel aşama: <strong className="font-semibold text-ink">{summary.current?.title ?? "—"}</strong>
-              </span>
-              <span className="font-bold text-ink">%{summary.percent}</span>
-            </div>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-surface">
-              <div className="h-full rounded-full bg-gradient-to-r from-brand to-brand-dark" style={{ width: `${summary.percent}%` }} />
-            </div>
-
-            <div className="mt-7 pb-2">
-              <StageProgress stages={team.team_stages} />
-            </div>
-
-            {summary.current?.note && (
-              <p className="mt-4 rounded-r-xl border-l-[3px] border-brand/40 bg-surface px-3 py-2 text-sm text-ink-soft">
-                {summary.current.note}
-              </p>
-            )}
-
-            <Link
-              href={`/teknofest/${team.slug}#takip`}
-              className="mt-auto inline-flex items-center gap-1 self-start pt-6 text-sm font-semibold text-brand"
-            >
-              {team.can_edit ? "Aşamaları güncelle" : "Detayları gör"} <ArrowRight className="h-4 w-4" />
-            </Link>
-          </article>
-        );
-      })}
-    </div>
-  );
-}
-
-function GridSkeleton() {
-  return (
-    <div className="grid gap-6 lg:grid-cols-2">
+    <div className="space-y-4">
       {[0, 1].map((i) => (
-        <div key={i} className="h-72 animate-pulse rounded-3xl border border-line bg-surface/50" />
+        <div key={i} className="h-44 animate-pulse rounded-xl border border-line bg-card" />
       ))}
     </div>
   );

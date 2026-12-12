@@ -1,26 +1,34 @@
 "use client";
 
-import { animate, useInView } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { animate, useReducedMotion } from "framer-motion";
+import { useEffect, useState } from "react";
 
+/**
+ * Geçici sayaç animasyonu: kesin veriler girilene kadar sayılar
+ * alt ve üst aralık arasında sürekli artıp azalır.
+ */
 export function StatCounter({ value, suffix }: { value: number; suffix: string }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-40px" });
-  const [display, setDisplay] = useState(0);
+  const reduced = useReducedMotion();
+  const min = Math.max(1, Math.round(value * 0.35));
+  const max = Math.max(value + 6, Math.round(value * 1.45));
+  const [display, setDisplay] = useState(min);
 
   useEffect(() => {
-    if (!inView) return;
-    const controls = animate(0, value, {
-      duration: 1.6,
-      ease: [0.22, 1, 0.36, 1],
+    if (reduced) return;
+    const duration = 1.8 + (value % 7) * 0.22;
+    const controls = animate(min, max, {
+      duration,
+      ease: "easeInOut",
+      repeat: Infinity,
+      repeatType: "reverse",
       onUpdate: (v) => setDisplay(Math.round(v)),
     });
     return () => controls.stop();
-  }, [inView, value]);
+  }, [min, max, value, reduced]);
 
   return (
-    <span ref={ref} className="tabular-nums">
-      {display}
+    <span className="tabular-nums">
+      {reduced ? value : display}
       {suffix}
     </span>
   );

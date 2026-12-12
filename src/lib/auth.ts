@@ -34,6 +34,11 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   };
 });
 
+/** Core team ve adminler tüm takımların durum takibini görür. */
+export function seesAllTeams(user: Pick<CurrentUser, "role"> | null) {
+  return user?.role === "admin" || user?.role === "core";
+}
+
 /** Sayfalarda: admin değilse yönlendirir. */
 export async function requireAdminPage(next = "/admin") {
   const user = await getCurrentUser();

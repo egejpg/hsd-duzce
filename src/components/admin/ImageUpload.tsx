@@ -62,14 +62,14 @@ export function ImageUpload({
             <button
               type="button"
               onClick={() => inputRef.current?.click()}
-              className="rounded-lg bg-white/90 px-2.5 py-1.5 text-xs font-semibold text-ink shadow"
+              className="rounded-lg bg-card/90 px-2.5 py-1.5 text-xs font-semibold text-ink shadow"
             >
               Değiştir
             </button>
             <button
               type="button"
               onClick={() => setUrl("")}
-              className="grid h-7 w-7 place-items-center rounded-lg bg-white/90 text-brand shadow"
+              className="grid h-7 w-7 place-items-center rounded-lg bg-card/90 text-brand shadow"
               aria-label="Görseli kaldır"
             >
               <Trash2 className="h-3.5 w-3.5" />
@@ -80,7 +80,7 @@ export function ImageUpload({
       <input
         ref={inputRef}
         type="file"
-        accept="image/png,image/jpeg,image/webp,image/svg+xml"
+        accept="image/png,image/jpeg,image/webp,image/avif,image/gif"
         className="hidden"
         onChange={(e) => {
           const f = e.target.files?.[0];

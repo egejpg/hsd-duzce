@@ -20,7 +20,7 @@ export default async function AdminEventsPage() {
           </Link>
         }
       />
-      <div className="overflow-hidden rounded-3xl border border-line bg-white shadow-card">
+      <div className="overflow-hidden rounded-xl border border-line bg-card">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-surface text-left text-xs uppercase tracking-wide text-muted">

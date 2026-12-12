@@ -230,76 +230,26 @@ export async function applyDefaultStages(fd: FormData) {
   refresh();
 }
 
-// ---------- Kadro ----------
-export async function addMember(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  const supabase = await db();
-  const fullName = str(fd, "full_name");
-  if (!fullName) return { error: "Ad soyad zorunludur." };
-  const failed = fail(
-    (
-      await supabase.from("team_members").insert({
-        team_id: str(fd, "team_id"),
-        full_name: fullName,
-        role: str(fd, "role") || "Üye",
-        linkedin_url: opt(fd, "linkedin_url"),
-        sort_order: int(fd, "sort_order"),
-      })
-    ).error,
-  );
-  if (failed) return failed;
-  updateTag(TAGS.teams);
-  return { ok: true };
-}
-
-export async function deleteMember(fd: FormData) {
-  const supabase = await db();
-  await supabase.from("team_members").delete().eq("id", str(fd, "id"));
-  updateTag(TAGS.teams);
-}
-
-// ---------- Erişim (durum takibini kimler görebilir) ----------
-export async function grantAccess(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  const supabase = await db();
-  const userId = str(fd, "user_id");
-  if (!userId) return { error: "Bir kullanıcı seçin." };
-  const failed = fail(
-    (
-      await supabase.from("team_access").upsert({
-        team_id: str(fd, "team_id"),
-        user_id: userId,
-        is_captain: bool(fd, "is_captain"),
-      })
-    ).error,
-  );
-  if (failed) return failed;
-  refresh();
-  return { ok: true };
-}
-
-export async function revokeAccess(fd: FormData) {
-  const supabase = await db();
-  await supabase.from("team_access").delete().eq("team_id", str(fd, "team_id")).eq("user_id", str(fd, "user_id"));
-  refresh();
-}
-
-export async function toggleCaptain(fd: FormData) {
+// ---------- Kadro: kaptanlık ataması (yalnızca admin; ekleme/düzenleme/silme src/app/actions/roster.ts içinde) ----------
+export async function toggleMemberCaptain(fd: FormData) {
   const supabase = await db();
   await supabase
-    .from("team_access")
+    .from("team_members")
     .update({ is_captain: str(fd, "value") === "true" })
-    .eq("team_id", str(fd, "team_id"))
-    .eq("user_id", str(fd, "user_id"));
-  refresh();
+    .eq("id", str(fd, "member_id"));
+  updateTag(TAGS.teams);
 }
 
 // =====================================================================
 // Kullanıcılar
 // =====================================================================
+const ROLES: UserRole[] = ["admin", "core", "member"];
+
 export async function setUserRole(fd: FormData) {
   const me = await assertAdmin();
   const userId = str(fd, "user_id");
   const role = str(fd, "role") as UserRole;
-  if (userId === me.id || (role !== "admin" && role !== "member")) return; // kendi yetkini düşüremezsin
+  if (userId === me.id || !ROLES.includes(role)) return; // kendi yetkini değiştiremezsin
   const supabase = await createSupabaseServerClient();
   await supabase.from("profiles").update({ role }).eq("id", userId);
   refresh();

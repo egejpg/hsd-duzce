@@ -20,29 +20,58 @@ Atölye sonunda katılımcılara katılım sertifikası verilecektir.', '2027-01
 on conflict (id) do nothing;
 
 insert into public.teams (id, slug, name, category, summary, description, logo_url, photo_url, season, advisor, is_published, sort_order) values
-  ('00000000-0000-4000-a000-000000000001', 'otonom-81', 'Otonom 81', 'Robotaksi-Binek Otonom Araç', 'Kampüs içinde güvenli şekilde ilerleyebilen tam otonom bir binek araç geliştiriyoruz.', 'Otonom 81, şerit takibi, trafik işareti tanıma ve engel algılama yeteneklerine sahip otonom bir araç geliştiriyor. Yazılım tarafında ROS 2 ve derin öğrenme tabanlı algılama modelleri kullanıyoruz.', null, null, '2027', 'Dr. Öğr. Üyesi Mehmet Kaya', true, 0),
-  ('00000000-0000-4000-a000-000000000002', 'kuzgun-iha', 'Kuzgun İHA', 'Uluslararası İnsansız Hava Aracı', 'Otonom görev yapabilen sabit kanatlı bir insansız hava aracı tasarlıyoruz.', 'Kuzgun İHA, otonom kalkış-iniş ve görüntü işleme tabanlı hedef tespiti yapabilen sabit kanatlı bir İHA geliştiriyor.', null, null, '2027', 'Doç. Dr. Ayşe Yıldız', true, 1),
-  ('00000000-0000-4000-a000-000000000003', 'neuramed', 'NeuraMed', 'Sağlıkta Yapay Zeka', 'Göğüs röntgenlerinden erken teşhis yapan bir yapay zeka modeli eğitiyoruz.', 'NeuraMed, açık veri setleri üzerinde eğittiği derin öğrenme modelleriyle göğüs röntgenlerinden hastalık tespiti yapan, hekimlere karar desteği sunan bir sistem geliştiriyor.', null, null, '2027', 'Prof. Dr. Ali Vural', true, 2),
-  ('00000000-0000-4000-a000-000000000004', 'lingua-tr', 'Lingua TR', 'Türkçe Doğal Dil İşleme', 'Türkçe metinlerde duygu ve niyet analizi yapan bir dil modeli geliştiriyoruz.', 'Lingua TR, Türkçe müşteri yorumlarında duygu ve niyet analizini yüksek doğrulukla yapan, hafif ve hızlı bir dil modeli üzerinde çalışıyor.', null, null, '2027', 'Dr. Öğr. Üyesi Fatma Erdem', true, 3),
-  ('00000000-0000-4000-a000-000000000005', 'siber-kalkan', 'Siber Kalkan', 'Siber Güvenlik', 'Ağ trafiğindeki anormallikleri gerçek zamanlı tespit eden bir sistem kuruyoruz.', 'Siber Kalkan, makine öğrenmesi ile ağ trafiğindeki saldırı girişimlerini gerçek zamanlı tespit eden ve raporlayan bir saldırı tespit sistemi geliştiriyor.', null, null, '2027', null, true, 4)
+  ('00000000-0000-4000-a000-000000000001', 'saglikta-yapay-zeka-1', 'Sağlıkta Yapay Zeka 1', 'Sağlıkta Yapay Zeka', 'Beyin BT görüntülerinden inme bulgularını tespit eden bir yapay zeka modeli geliştiriyoruz.', 'Acil serviste hekimlere zaman kazandırmak için beyin BT kesitlerinde iskemik ve hemorajik inme bulgularını işaretleyen bir derin öğrenme modeli üzerinde çalışıyoruz. Modeli açık veri setleriyle eğitiyor, sonuçları işaretli bölgeler ve güven skorlarıyla gösteren bir arayüz hazırlıyoruz.', null, null, '2027', 'Dr. Öğr. Üyesi İbrahim Yücedağ', true, 0),
+  ('00000000-0000-4000-a000-000000000002', 'saglikta-yapay-zeka-2', 'Sağlıkta Yapay Zeka 2', 'Sağlıkta Yapay Zeka', 'Retina fotoğraflarından diyabetik retinopatiyi erken evrede yakalayan bir sistem geliştiriyoruz.', 'Göz dibi fotoğraflarını analiz ederek diyabetik retinopatinin evresini belirleyen bir görüntü sınıflandırma modeli eğitiyoruz. Hedefimiz, göz doktoruna erişimin sınırlı olduğu yerlerde taramayı hızlandıran ve şüpheli vakaları önceliklendiren bir karar destek aracı ortaya koymak.', null, null, '2027', 'Doç. Dr. Ayşe Yıldız', true, 1),
+  ('00000000-0000-4000-a000-000000000003', 'pardus-hata-yakalama', 'Pardus Hata Yakalama', 'Pardus Hata Yakalama ve Öneri Takımı', 'Pardus''ta karşılaştığımız hataları raporluyor, çözüm ve iyileştirme önerileri geliştiriyoruz.', 'Pardus''un güncel sürümünü farklı donanımlarda ve günlük kullanım senaryolarında test ediyoruz. Bulduğumuz hataları yeniden üretilebilir adımlarla raporluyor, kullanılabilirliği artıracak önerileri ve mümkün olanlar için yamaları hazırlıyoruz.', null, null, '2027', 'Prof. Dr. Ali Vural', true, 2),
+  ('00000000-0000-4000-a000-000000000004', 'tarim-teknolojileri', 'Tarım Teknolojileri', 'Tarım Teknolojileri Takımı', 'Toprak ve hava verisine göre sulama zamanını öneren akıllı bir sulama sistemi kuruyoruz.', 'Bahçeye yerleştirdiğimiz düşük maliyetli sensörlerle toprak nemi, sıcaklık ve yağış verisini topluyor; bu veriyi hava tahminleriyle birleştirerek hangi parselin ne zaman ve ne kadar sulanması gerektiğini öneren bir sistem geliştiriyoruz. İlk hedefimiz Düzce''deki fındık bahçelerinde su kullanımını azaltmak.', null, null, '2027', 'Dr. Öğr. Üyesi Fatma Erdem', true, 3),
+  ('00000000-0000-4000-a000-000000000005', 'blockchain', 'Blockchain', 'Blockchain Takımı', 'Diploma ve sertifikaların doğrulanması için blokzincir tabanlı bir sistem geliştiriyoruz.', 'Diploma, transkript ve sertifika gibi belgelerin özetlerini blokzincire kaydederek kurumların bu belgeleri aracı olmadan ve saniyeler içinde doğrulayabileceği bir sistem kuruyoruz. Akıllı sözleşmeleri Solidity ile yazıyor, doğrulama için sade bir web arayüzü hazırlıyoruz.', null, null, '2027', null, true, 4),
+  ('00000000-0000-4000-a000-000000000006', 'cip-tasarimi-1', 'Çip Tasarımı 1', 'Çip Tasarımı Takımı', 'RISC-V tabanlı, düşük güç tüketimli bir işlemci çekirdeği tasarlıyoruz.', 'RV32I komut setini destekleyen, beş aşamalı boru hattına sahip bir işlemci çekirdeğini Verilog ile tasarlıyoruz. Tasarımı simülasyonda ve FPGA üzerinde doğruluyor, ardından açık kaynak araçlarla fiziksel serim aşamasına taşımayı hedefliyoruz.', null, null, '2027', null, true, 5),
+  ('00000000-0000-4000-a000-000000000007', 'cip-tasarimi-2', 'Çip Tasarımı 2', 'Çip Tasarımı Takımı', 'Uç cihazlarda yapay zeka çıkarımını hızlandıran bir donanım hızlandırıcı tasarlıyoruz.', 'Küçük sinir ağlarındaki matris çarpımlarını hızlandıran, sistolik dizi tabanlı bir hızlandırıcı tasarlıyoruz. Tasarımı FPGA üzerinde bir görüntü sınıflandırma modeliyle test ediyor, hız ve güç tüketimini bir mikrodenetleyiciyle karşılaştırıyoruz.', null, null, '2027', null, true, 6),
+  ('00000000-0000-4000-a000-000000000008', 'lojistik-optimizasyonu', 'Lojistik Optimizasyonu', 'Yapay Zeka Destekli Lojistik Anahat Optimizasyonu Takımı', 'Teslimat araçları için en verimli rotayı ve yükleme planını çıkaran bir sistem geliştiriyoruz.', 'Talep tahmini, araç kapasitesi ve teslimat zaman aralıklarını birlikte ele alarak araç rotalama problemini çözen bir sistem üzerinde çalışıyoruz. Pekiştirmeli öğrenmeyi klasik sezgisel yöntemlerle birleştiriyor, sonuçları gerçek trafik verisiyle test ediyoruz.', null, null, '2027', null, true, 7),
+  ('00000000-0000-4000-a000-000000000009', 'havacilikta-yapay-zeka', 'Havacılıkta Yapay Zeka', 'Havacılıkta Yapay Zeka Takımı', 'Uçak motoru sensör verilerinden arızayı önceden tahmin eden bir model geliştiriyoruz.', 'Motor sensörlerinden gelen sıcaklık, basınç ve titreşim verilerini kullanarak bileşenlerin kalan kullanım ömrünü tahmin eden bir model eğitiyoruz. Amacımız bakımın arıza olduktan sonra değil, arıza olmadan önce planlanabilmesi.', null, null, '2027', null, true, 8),
+  ('00000000-0000-4000-a000-000000000010', 'sifir-atik', 'Sıfır Atık', 'Sıfır Atık & Döngüsel Ekonomi Takımı', 'Atıkları görüntüden tanıyıp doğru geri dönüşüm kutusuna yönlendiren bir sistem kuruyoruz.', 'Kampüsteki atık noktalarına yerleştirilecek kamera destekli bir sistemle plastik, kâğıt, cam ve metal atıkları ayırt ediyoruz. Toplanan verilerle hangi noktada ne kadar ve ne tür atık çıktığını gösteren bir panel hazırlıyor, geri kazanım oranını artırmayı hedefliyoruz.', null, null, '2027', null, true, 9),
+  ('00000000-0000-4000-a000-000000000011', 'dil-ajanlari', 'Dil Ajanları', 'Yapay Zeka Dil Ajanları Takımı', 'Öğrencilere üniversite işlemlerinde yardımcı olan Türkçe bir yapay zeka ajanı geliştiriyoruz.', 'Ders kaydı, sınav takvimi ve yönetmelikler gibi konulardaki soruları resmi kaynaklara dayanarak yanıtlayan, gerektiğinde işlem adımlarını kullanıcıyla birlikte yürüten bir dil ajanı üzerinde çalışıyoruz. Yanıtların kaynağını göstermesine ve uydurma bilgi üretmemesine özellikle önem veriyoruz.', null, null, '2027', null, true, 10),
+  ('00000000-0000-4000-a000-000000000012', 'finansal-teknolojiler', 'Finansal Teknolojiler', 'Finansal Teknolojiler Takımı', 'Gençlerin harcamalarını takip edip bütçe hedefi koymasını kolaylaştıran bir finans asistanı geliştiriyoruz.', 'Banka hareketlerini otomatik olarak kategorilere ayıran, harcama alışkanlıklarını özetleyen ve kişiye uygun tasarruf önerileri sunan bir mobil uygulama üzerinde çalışıyoruz. Şüpheli işlemleri fark edip kullanıcıyı uyaran bir dolandırıcılık tespit modülü de projenin parçası.', null, null, '2027', null, true, 11)
 on conflict (id) do nothing;
 
-insert into public.team_members (id, team_id, full_name, role, linkedin_url, sort_order) values
-  ('00000000-0000-4000-e000-000001000001', '00000000-0000-4000-a000-000000000001', 'Emre Demir', 'Takım Kaptanı', null, 0),
-  ('00000000-0000-4000-e000-000001000002', '00000000-0000-4000-a000-000000000001', 'Zeynep Aksoy', 'Yazılım', null, 1),
-  ('00000000-0000-4000-e000-000001000003', '00000000-0000-4000-a000-000000000001', 'Burak Çelik', 'Elektronik', null, 2),
-  ('00000000-0000-4000-e000-000001000004', '00000000-0000-4000-a000-000000000001', 'Elif Şahin', 'Mekanik', null, 3),
-  ('00000000-0000-4000-e000-000002000001', '00000000-0000-4000-a000-000000000002', 'Can Arslan', 'Takım Kaptanı', null, 0),
-  ('00000000-0000-4000-e000-000002000002', '00000000-0000-4000-a000-000000000002', 'Selin Koç', 'Aviyonik', null, 1),
-  ('00000000-0000-4000-e000-000002000003', '00000000-0000-4000-a000-000000000002', 'Mert Öztürk', 'Görüntü İşleme', null, 2),
-  ('00000000-0000-4000-e000-000003000001', '00000000-0000-4000-a000-000000000003', 'Deniz Yalçın', 'Takım Kaptanı', null, 0),
-  ('00000000-0000-4000-e000-000003000002', '00000000-0000-4000-a000-000000000003', 'İrem Aydın', 'Veri Bilimi', null, 1),
-  ('00000000-0000-4000-e000-000003000003', '00000000-0000-4000-a000-000000000003', 'Kaan Polat', 'Yazılım', null, 2),
-  ('00000000-0000-4000-e000-000004000001', '00000000-0000-4000-a000-000000000004', 'Ahmet Kurt', 'Takım Kaptanı', null, 0),
-  ('00000000-0000-4000-e000-000004000002', '00000000-0000-4000-a000-000000000004', 'Buse Tekin', 'NLP', null, 1),
-  ('00000000-0000-4000-e000-000005000001', '00000000-0000-4000-a000-000000000005', 'Oğuz Kılıç', 'Takım Kaptanı', null, 0),
-  ('00000000-0000-4000-e000-000005000002', '00000000-0000-4000-a000-000000000005', 'Melis Güneş', 'Ağ Güvenliği', null, 1),
-  ('00000000-0000-4000-e000-000005000003', '00000000-0000-4000-a000-000000000005', 'Yusuf Doğan', 'Yazılım', null, 2)
+insert into public.team_members (id, team_id, full_name, role, linkedin_url, is_captain, sort_order) values
+  ('00000000-0000-4000-e000-000001000001', '00000000-0000-4000-a000-000000000001', 'Çağatay Utku Çamyar', 'Takım Kaptanı', null, true, 0),
+  ('00000000-0000-4000-e000-000001000002', '00000000-0000-4000-a000-000000000001', 'Serkan Ertürk', 'Yazılım', null, false, 1),
+  ('00000000-0000-4000-e000-000001000003', '00000000-0000-4000-a000-000000000001', 'Ahmet Fatih Bezal', 'Yazılım', null, false, 2),
+  ('00000000-0000-4000-e000-000001000004', '00000000-0000-4000-a000-000000000001', 'Doğan Aslan', 'Yazılım', null, false, 3),
+  ('00000000-0000-4000-e000-000001000005', '00000000-0000-4000-a000-000000000001', 'Ahmet Selim Osman', 'Yazılım', null, false, 4),
+  ('00000000-0000-4000-e000-000002000001', '00000000-0000-4000-a000-000000000002', 'Onur Koca', 'Takım Kaptanı', null, true, 0),
+  ('00000000-0000-4000-e000-000002000002', '00000000-0000-4000-a000-000000000002', 'Selin Koç', 'Model Geliştirme', null, false, 1),
+  ('00000000-0000-4000-e000-000002000003', '00000000-0000-4000-a000-000000000002', 'Mert Öztürk', 'Görüntü İşleme', null, false, 2),
+  ('00000000-0000-4000-e000-000003000001', '00000000-0000-4000-a000-000000000003', 'Deniz Yalçın', 'Takım Kaptanı', null, true, 0),
+  ('00000000-0000-4000-e000-000003000002', '00000000-0000-4000-a000-000000000003', 'İrem Aydın', 'Test ve Raporlama', null, false, 1),
+  ('00000000-0000-4000-e000-000003000003', '00000000-0000-4000-a000-000000000003', 'Kaan Polat', 'Yazılım', null, false, 2),
+  ('00000000-0000-4000-e000-000004000001', '00000000-0000-4000-a000-000000000004', 'Ahmet Kurt', 'Takım Kaptanı', null, true, 0),
+  ('00000000-0000-4000-e000-000004000002', '00000000-0000-4000-a000-000000000004', 'Buse Tekin', 'Gömülü Sistemler', null, false, 1),
+  ('00000000-0000-4000-e000-000005000001', '00000000-0000-4000-a000-000000000005', 'Oğuz Kılıç', 'Takım Kaptanı', null, true, 0),
+  ('00000000-0000-4000-e000-000005000002', '00000000-0000-4000-a000-000000000005', 'Melis Güneş', 'Akıllı Sözleşmeler', null, false, 1),
+  ('00000000-0000-4000-e000-000005000003', '00000000-0000-4000-a000-000000000005', 'Yusuf Doğan', 'Yazılım', null, false, 2),
+  ('00000000-0000-4000-e000-000006000001', '00000000-0000-4000-a000-000000000006', 'Oğuz Kılıç', 'Takım Kaptanı', null, true, 0),
+  ('00000000-0000-4000-e000-000006000002', '00000000-0000-4000-a000-000000000006', 'Melis Güneş', 'RTL Tasarım', null, false, 1),
+  ('00000000-0000-4000-e000-000006000003', '00000000-0000-4000-a000-000000000006', 'Yusuf Doğan', 'Doğrulama', null, false, 2),
+  ('00000000-0000-4000-e000-000007000001', '00000000-0000-4000-a000-000000000007', 'Oğuz Kılıç', 'Takım Kaptanı', null, true, 0),
+  ('00000000-0000-4000-e000-000007000002', '00000000-0000-4000-a000-000000000007', 'Melis Güneş', 'Donanım Tasarımı', null, false, 1),
+  ('00000000-0000-4000-e000-000007000003', '00000000-0000-4000-a000-000000000007', 'Yusuf Doğan', 'FPGA Doğrulama', null, false, 2),
+  ('00000000-0000-4000-e000-000008000001', '00000000-0000-4000-a000-000000000008', 'Oğuz Kılıç', 'Takım Kaptanı', null, true, 0),
+  ('00000000-0000-4000-e000-000008000002', '00000000-0000-4000-a000-000000000008', 'Melis Güneş', 'Optimizasyon', null, false, 1),
+  ('00000000-0000-4000-e000-000008000003', '00000000-0000-4000-a000-000000000008', 'Yusuf Doğan', 'Yazılım', null, false, 2),
+  ('00000000-0000-4000-e000-000009000001', '00000000-0000-4000-a000-000000000009', 'Oğuz Kılıç', 'Takım Kaptanı', null, true, 0),
+  ('00000000-0000-4000-e000-000009000002', '00000000-0000-4000-a000-000000000009', 'Melis Güneş', 'Veri Bilimi', null, false, 1),
+  ('00000000-0000-4000-e000-000009000003', '00000000-0000-4000-a000-000000000009', 'Yusuf Doğan', 'Yazılım', null, false, 2),
+  ('00000000-0000-4000-e000-000010000001', '00000000-0000-4000-a000-000000000010', 'Oğuz Kılıç', 'Takım Kaptanı', null, true, 0),
+  ('00000000-0000-4000-e000-000010000002', '00000000-0000-4000-a000-000000000010', 'Melis Güneş', 'Görüntü İşleme', null, false, 1),
+  ('00000000-0000-4000-e000-000010000003', '00000000-0000-4000-a000-000000000010', 'Yusuf Doğan', 'Yazılım', null, false, 2),
+  ('00000000-0000-4000-e000-000011000001', '00000000-0000-4000-a000-000000000011', 'Oğuz Kılıç', 'Takım Kaptanı', null, true, 0),
+  ('00000000-0000-4000-e000-000011000002', '00000000-0000-4000-a000-000000000011', 'Melis Güneş', 'Dil Modelleri', null, false, 1),
+  ('00000000-0000-4000-e000-000011000003', '00000000-0000-4000-a000-000000000011', 'Yusuf Doğan', 'Yazılım', null, false, 2),
+  ('00000000-0000-4000-e000-000012000001', '00000000-0000-4000-a000-000000000012', 'Oğuz Kılıç', 'Takım Kaptanı', null, true, 0),
+  ('00000000-0000-4000-e000-000012000002', '00000000-0000-4000-a000-000000000012', 'Melis Güneş', 'Veri Analizi', null, false, 1),
+  ('00000000-0000-4000-e000-000012000003', '00000000-0000-4000-a000-000000000012', 'Yusuf Doğan', 'Yazılım', null, false, 2)
 on conflict (id) do nothing;
 
 insert into public.team_stages (id, team_id, title, sort_order, status, due_date, note) values
@@ -79,12 +108,21 @@ insert into public.team_stages (id, team_id, title, sort_order, status, due_date
 on conflict (id) do nothing;
 
 insert into public.board_members (id, full_name, title, photo_url, linkedin_url, sort_order) values
-  ('00000000-0000-4000-c000-000000000001', 'Ece Yılmaz', 'Kulüp Başkanı', null, null, 0),
-  ('00000000-0000-4000-c000-000000000002', 'Barış Aydemir', 'Başkan Yardımcısı', null, null, 1),
-  ('00000000-0000-4000-c000-000000000003', 'Nisa Karaca', 'Teknik Lider', null, null, 2),
-  ('00000000-0000-4000-c000-000000000004', 'Onur Esen', 'Etkinlik Koordinatörü', null, null, 3),
-  ('00000000-0000-4000-c000-000000000005', 'Gizem Uçar', 'ICT Competition Koordinatörü', null, null, 4),
-  ('00000000-0000-4000-c000-000000000006', 'Tolga Bayram', 'Sosyal Medya Sorumlusu', null, null, 5)
+  ('00000000-0000-4000-c000-000000000001', 'Sümeyye Doğan', 'Kampüs Elçisi', null, null, 0),
+  ('00000000-0000-4000-c000-000000000002', 'Ergün Talha Engin', 'Kampüs Elçi Yardımcısı', null, null, 1),
+  ('00000000-0000-4000-c000-000000000003', 'Onur Koca', 'Ar-Ge Üyesi', null, null, 2),
+  ('00000000-0000-4000-c000-000000000004', 'Ömer Karatepe', 'Ar-Ge Üyesi', null, null, 3),
+  ('00000000-0000-4000-c000-000000000005', 'Hamza Mert Durmuş', 'Ar-Ge Üyesi', null, null, 4),
+  ('00000000-0000-4000-c000-000000000006', 'Ege Ergül', 'Ar-Ge Üyesi', null, null, 5),
+  ('00000000-0000-4000-c000-000000000007', 'Bahar Akbana', 'Ar-Ge Üyesi', null, null, 6),
+  ('00000000-0000-4000-c000-000000000008', 'İkbal Sena Kavgacı', 'Ar-Ge Üyesi', null, null, 7),
+  ('00000000-0000-4000-c000-000000000009', 'Ebra Nur Yanık', 'Organizasyon Komite Lideri', null, null, 8),
+  ('00000000-0000-4000-c000-000000000010', 'Ahmet Bedirhan Palta', 'Organizasyon Komite Lider Yardımcısı', null, null, 9),
+  ('00000000-0000-4000-c000-000000000011', 'Cansu Kaycı', 'Organizasyon Komitesi Üyesi', null, null, 10),
+  ('00000000-0000-4000-c000-000000000012', 'Eylül Naz Açık', 'Organizasyon Komitesi Üyesi', null, null, 11),
+  ('00000000-0000-4000-c000-000000000013', 'Sevde Orman', 'Sosyal Medya Komite Lideri', null, null, 12),
+  ('00000000-0000-4000-c000-000000000014', 'Sude Aras', 'Sosyal Medya Komite Üyesi', null, null, 13),
+  ('00000000-0000-4000-c000-000000000015', 'Furkanalp Güneş', 'Etkinlik Sponsorluk Komite Başkanı', null, null, 14)
 on conflict (id) do nothing;
 
 insert into public.site_stats (id, label, value, suffix, sort_order) values

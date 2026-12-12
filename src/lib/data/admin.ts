@@ -1,5 +1,6 @@
 import "server-only";
 import { requireAdminPage } from "@/lib/auth";
+import { getRoster } from "@/lib/data/tracking";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type {
@@ -8,7 +9,6 @@ import type {
   Profile,
   SiteStat,
   Team,
-  TeamMember,
   TeamStage,
 } from "@/lib/types";
 
@@ -53,36 +53,24 @@ export async function adminGetTeams(): Promise<AdminTeamRow[]> {
   return (data as AdminTeamRow[] | null) ?? [];
 }
 
-export type TeamAccessRow = {
-  user_id: string;
-  is_captain: boolean;
-  profiles: Pick<Profile, "full_name" | "email"> | null;
-};
-
 export async function adminGetTeam(id: string) {
   const supabase = await client();
   if (!supabase) return null;
-  const [team, members, stages, access] = await Promise.all([
+  const [team, members, stages] = await Promise.all([
     supabase.from("teams").select("*").eq("id", id).maybeSingle(),
-    supabase.from("team_members").select("*").eq("team_id", id).order("sort_order"),
+    getRoster(id),
     supabase.from("team_stages").select("*").eq("team_id", id).order("sort_order"),
-    supabase
-      .from("team_access")
-      .select("user_id, is_captain, profiles(full_name, email)")
-      .eq("team_id", id)
-      .order("created_at"),
   ]);
   if (!team.data) return null;
   return {
     team: team.data as Team,
-    members: (members.data ?? []) as TeamMember[],
+    members,
     stages: (stages.data ?? []) as TeamStage[],
-    access: (access.data ?? []) as unknown as TeamAccessRow[],
   };
 }
 
 export type ProfileWithTeams = Profile & {
-  team_access: { is_captain: boolean; teams: { name: string } | null }[];
+  team_members: { is_captain: boolean; teams: { name: string } | null }[];
 };
 
 export async function adminGetProfiles(): Promise<ProfileWithTeams[]> {
@@ -90,7 +78,7 @@ export async function adminGetProfiles(): Promise<ProfileWithTeams[]> {
   if (!supabase) return [];
   const { data } = await supabase
     .from("profiles")
-    .select("*, team_access(is_captain, teams(name))")
+    .select("*, team_members(is_captain, teams(name))")
     .order("created_at", { ascending: false });
   return (data as ProfileWithTeams[] | null) ?? [];
 }

@@ -27,7 +27,7 @@ export default async function AdminTeamsPage() {
             <Link
               key={t.id}
               href={`/admin/takimlar/${t.id}`}
-              className="group rounded-3xl border border-line bg-white p-5 shadow-card transition hover:-translate-y-0.5 hover:shadow-card-hover"
+              className="group rounded-xl border border-line bg-card p-5 transition hover:border-ink/35"
             >
               <div className="flex items-start gap-4">
                 <TeamAvatar name={t.name} logoUrl={t.logo_url} className="h-12 w-12 text-base" />
@@ -55,7 +55,7 @@ export default async function AdminTeamsPage() {
           );
         })}
       </div>
-      {!teams.length && <p className="rounded-3xl bg-white p-10 text-center text-muted">Henüz takım yok.</p>}
+      {!teams.length && <p className="rounded-xl border border-line bg-card p-10 text-center text-muted">Henüz takım yok.</p>}
     </>
   );
 }

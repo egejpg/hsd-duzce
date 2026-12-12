@@ -26,7 +26,7 @@ export function StageManager({ teamId, stages }: { teamId: string; stages: TeamS
     >
       <div className="space-y-3">
         {stages.map((stage, i) => (
-          <details key={stage.id} className="group rounded-2xl border border-line bg-white open:shadow-card">
+          <details key={stage.id} className="group rounded-2xl border border-line bg-card open:shadow-card">
             <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3">
               <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-surface text-xs font-bold text-ink-soft">
                 {i + 1}

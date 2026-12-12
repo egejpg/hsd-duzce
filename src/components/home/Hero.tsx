@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { buttonStyles } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
@@ -7,48 +7,67 @@ import { dateParts, formatTime } from "@/lib/utils";
 
 export function Hero({ upcoming }: { upcoming: EventItem[] }) {
   return (
-    <section className="relative overflow-hidden border-b border-line bg-white">
-      {/* Arka plandaki yumuşak kırmızı ışık lekeleri */}
-      <div aria-hidden className="pointer-events-none absolute inset-0">
-        <div className="bg-dots absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]" />
-        <div className="absolute -right-40 -top-48 h-[560px] w-[560px] rounded-full bg-brand/[0.20] blur-3xl" />
-        <div className="absolute -bottom-56 right-1/3 h-[420px] w-[420px] rounded-full bg-brand/[0.06] blur-3xl" />
-        <div className="absolute -left-48 top-1/4 h-[380px] w-[380px] rounded-full bg-brand/[0.05] blur-3xl" />
-      </div>
-      <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 pb-20 pt-16 sm:pt-20 lg:grid-cols-[1.15fr_1fr] lg:px-8 lg:pb-24">
+    <section className="relative overflow-hidden border-b border-line bg-page">
+      <div
+        aria-hidden
+        className="bg-blueprint pointer-events-none absolute inset-0 opacity-50 [mask-image:radial-gradient(ellipse_at_top_right,black_15%,transparent_70%)]"
+      />
+
+      <div className="relative mx-auto grid max-w-7xl items-start gap-12 px-5 py-16 sm:py-20 lg:grid-cols-[1.2fr_0.95fr] lg:gap-14 lg:px-8 lg:py-24">
         <div>
-          <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.14em] text-muted">
-            <span className="h-px w-8 bg-brand" />
-            {siteConfig.university}
+          <p className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.12em] text-muted">
+            <span className="font-semibold text-brand">&lt;HSD&gt;</span>
+            <span aria-hidden className="text-line">
+              /
+            </span>
+            <span>{siteConfig.university}</span>
           </p>
-          <h1 className="mt-6 text-[2.5rem] font-bold leading-[1.1] tracking-tight text-ink sm:text-[3.4rem]">
-            Teknolojiyi <span className="text-brand">birlikte</span> öğreniyor, birlikte üretiyoruz.
+
+          <h1 className="mt-5 text-[2.35rem] font-semibold leading-[1.08] tracking-tight text-ink sm:text-[3.35rem]">
+            Teknolojiyi{" "}
+            <span className="inline-flex items-baseline whitespace-nowrap">
+              <span aria-hidden className="font-mono font-normal text-brand">
+                &lt;
+              </span>
+              <span className="px-1">birlikte</span>
+              <span aria-hidden className="font-mono font-normal text-brand">
+                &gt;
+              </span>
+            </span>{" "}
+            öğreniyor, takımlarla üretiyoruz.
           </h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">
-            Atölyeler, yarışmalar ve projelerle öğrencileri Huawei teknolojileri ve güçlü bir toplulukla
-            buluşturuyoruz.
+
+          <p className="mt-5 max-w-[58ch] text-base leading-relaxed text-muted sm:text-lg">
+            Atölyeler, Teknofest takımları ve Huawei ICT Competition çalışma gruplarıyla öğrencileri mühendislik
+            kültürü ve üretimle buluşturuyoruz.
           </p>
-          <div className="mt-9 flex flex-wrap gap-3">
-            <Link href="/etkinlikler" className={buttonStyles({ size: "lg" })}>
-              Etkinlikler <ArrowRight className="h-4 w-4" />
+
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <Link href="/teknofest" className={buttonStyles({ size: "lg" })}>
+              Teknofest Takımları <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link href="/etkinlikler" className={buttonStyles({ variant: "outline", size: "lg" })}>
+              Etkinlik Takvimi
             </Link>
             <a
               href={siteConfig.joinUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className={buttonStyles({ variant: "outline", size: "lg" })}
+              className="ml-1 inline-flex items-center gap-1 font-mono text-xs font-medium uppercase tracking-wider text-ink-soft hover:text-brand"
             >
-              Bize katıl
+              Üyelik formu <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
           </div>
         </div>
 
         {/* Ajanda */}
-        <div className="rounded-2xl border border-line bg-white">
-          <div className="flex items-center justify-between border-b border-line px-6 py-4">
-            <h2 className="text-sm font-semibold text-ink">Yaklaşan etkinlikler</h2>
-            <Link href="/etkinlikler" className="text-sm font-medium text-brand hover:underline">
-              Tümü
+        <div className="overflow-hidden rounded-xl border border-line bg-card">
+          <div className="flex items-center justify-between border-b border-line bg-surface/50 px-5 py-3">
+            <span className="font-mono text-xs font-medium uppercase tracking-wider text-ink-soft">
+              Yaklaşan Takvim ({upcoming.length})
+            </span>
+            <Link href="/etkinlikler" className="font-mono text-xs font-medium text-brand hover:underline">
+              tümü →
             </Link>
           </div>
           {upcoming.length ? (
@@ -57,24 +76,34 @@ export function Hero({ upcoming }: { upcoming: EventItem[] }) {
                 const { day, month } = dateParts(event.starts_at);
                 return (
                   <li key={event.id}>
-                    <Link href={`/etkinlikler/${event.slug}`} className="group flex gap-5 px-6 py-5 transition hover:bg-surface/70">
-                      <div className="w-12 shrink-0 text-center">
-                        <p className="text-2xl font-bold leading-none text-ink">{day}</p>
-                        <p className="mt-1 text-xs font-semibold uppercase text-brand">{month}</p>
+                    <Link
+                      href={`/etkinlikler/${event.slug}`}
+                      className="group grid grid-cols-[56px_1fr_auto] items-start gap-4 px-5 py-4 transition hover:bg-surface/60"
+                    >
+                      <div className="rounded border border-line bg-page px-2 py-1.5 text-center font-mono">
+                        <p className="text-lg font-semibold leading-none text-ink">{day}</p>
+                        <p className="mt-1 text-[10px] font-medium uppercase tracking-wider text-brand">{month}</p>
                       </div>
                       <div className="min-w-0">
-                        <p className="font-semibold leading-snug text-ink group-hover:text-brand">{event.title}</p>
-                        <p className="mt-1 truncate text-sm text-muted">
-                          {formatTime(event.starts_at)} · {event.location}
-                        </p>
+                        <span className="font-mono text-[11px] uppercase tracking-wider text-muted">
+                          {event.category} · {formatTime(event.starts_at)}
+                        </span>
+                        <p className="mt-0.5 font-medium leading-snug text-ink group-hover:text-brand">{event.title}</p>
+                        <p className="mt-1 truncate text-xs text-muted">{event.location}</p>
                       </div>
+                      <span
+                        aria-hidden
+                        className="pt-1 font-mono text-xs text-brand opacity-0 transition group-hover:opacity-100"
+                      >
+                        &gt;
+                      </span>
                     </Link>
                   </li>
                 );
               })}
             </ul>
           ) : (
-            <p className="px-6 py-8 text-sm text-muted">Yeni etkinlikler yakında duyurulacak.</p>
+            <p className="px-5 py-8 text-sm text-muted">Yeni dönem etkinlikleri yakında duyurulacak.</p>
           )}
         </div>
       </div>

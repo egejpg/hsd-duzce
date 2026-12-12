@@ -9,9 +9,9 @@ export const siteConfig = {
   email: "hsd.duzce@example.com", // TODO: gerçek e-posta
   joinUrl: "https://forms.gle/ornek", // TODO: üyelik formu
   socials: {
-    instagram: "https://instagram.com/", // TODO
-    linkedin: "https://linkedin.com/", // TODO
-    x: "https://x.com/", // TODO
+    instagram: "https://instagram.com/hsdduzce",
+    linkedin: "https://linkedin.com/in/hsdduzce",
+    medium: "https://medium.com/", // TODO
     youtube: "https://youtube.com/", // TODO
   },
 };

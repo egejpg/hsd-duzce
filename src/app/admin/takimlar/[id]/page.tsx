@@ -2,13 +2,12 @@ import { ExternalLink, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { deleteTeam } from "@/app/admin/actions";
-import { AccessManager } from "@/components/admin/AccessManager";
 import { BackLink } from "@/components/admin/BackLink";
 import { ActionButton } from "@/components/admin/ConfirmButton";
 import { AdminPageHeader } from "@/components/admin/fields";
-import { MemberManager } from "@/components/admin/MemberManager";
 import { StageManager } from "@/components/admin/StageManager";
 import { TeamForm } from "@/components/admin/TeamForm";
+import { RosterManager } from "@/components/site/RosterManager";
 import { buttonStyles } from "@/components/ui/button";
 import { adminGetProfiles, adminGetTeam } from "@/lib/data/admin";
 
@@ -16,7 +15,7 @@ export default async function EditTeamPage({ params }: PageProps<"/admin/takimla
   const { id } = await params;
   const [data, profiles] = await Promise.all([adminGetTeam(id), adminGetProfiles()]);
   if (!data) notFound();
-  const { team, members, stages, access } = data;
+  const { team, members, stages } = data;
 
   return (
     <>
@@ -43,10 +42,7 @@ export default async function EditTeamPage({ params }: PageProps<"/admin/takimla
 
       <div className="space-y-6">
         <StageManager teamId={team.id} stages={stages} />
-        <div className="grid gap-6 lg:grid-cols-2">
-          <AccessManager teamId={team.id} access={access} profiles={profiles} />
-          <MemberManager teamId={team.id} members={members} />
-        </div>
+        <RosterManager teamId={team.id} members={members} isAdmin profiles={profiles} />
         <TeamForm team={team} />
       </div>
     </>

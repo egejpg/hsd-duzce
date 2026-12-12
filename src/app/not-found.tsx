@@ -8,12 +8,15 @@ export default function NotFound() {
     <>
       <Navbar />
       <main className="relative flex flex-1 items-center overflow-hidden">
-        <div aria-hidden className="bg-dots pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_70%)]" />
+        <div
+          aria-hidden
+          className="bg-blueprint pointer-events-none absolute inset-0 opacity-45 [mask-image:radial-gradient(ellipse_at_center,black_15%,transparent_70%)]"
+        />
         <div className="relative mx-auto max-w-xl px-5 py-28 text-center">
-          <p className="text-8xl font-extrabold tracking-tight text-brand">404</p>
-          <h1 className="mt-4 text-2xl font-bold text-ink">Aradığın sayfa bulunamadı</h1>
-          <p className="mt-2 text-muted">Sayfa taşınmış ya da kaldırılmış olabilir.</p>
-          <Link href="/" className={buttonStyles({ size: "lg", className: "mt-8" })}>
+          <p className="font-mono text-6xl font-semibold tracking-tight text-brand sm:text-7xl">&lt;404/&gt;</p>
+          <h1 className="mt-4 text-2xl font-semibold tracking-tight text-ink">Aradığın sayfa bulunamadı</h1>
+          <p className="mt-2 text-sm text-muted">Sayfa taşınmış ya da kaldırılmış olabilir.</p>
+          <Link href="/" className={buttonStyles({ size: "lg", className: "mt-7" })}>
             Ana sayfaya dön
           </Link>
         </div>

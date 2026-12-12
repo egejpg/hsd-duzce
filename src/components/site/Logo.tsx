@@ -6,14 +6,14 @@ import { cn } from "@/lib/utils";
 export function Logo({ className, inverted = false }: { className?: string; inverted?: boolean }) {
   return (
     <Link href="/" className={cn("flex items-center gap-3", className)} aria-label="HSD Düzce ana sayfa">
-      <Image
-        src={inverted ? "/logo-white.svg" : "/logo-mark.svg"}
-        alt="HSD"
-        width={118}
-        height={24}
-        priority
-        className="h-6 w-auto"
-      />
+      {inverted ? (
+        <Image src="/logo-mark-white.svg" alt="HSD" width={118} height={24} priority className="h-6 w-auto" />
+      ) : (
+        <>
+          <Image src="/logo-mark.svg" alt="HSD" width={118} height={24} priority className="h-6 w-auto dark:hidden" />
+          <Image src="/logo-mark-white.svg" alt="HSD" width={118} height={24} priority className="hidden h-6 w-auto dark:block" />
+        </>
+      )}
       <span className={cn("h-7 w-px", inverted ? "bg-white/25" : "bg-line")} />
       <span className="flex flex-col leading-none">
         <span className={cn("text-[15px] font-semibold tracking-tight", inverted ? "text-white" : "text-ink")}>

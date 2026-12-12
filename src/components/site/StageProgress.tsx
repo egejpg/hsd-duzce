@@ -1,53 +1,61 @@
-import { Check, X } from "lucide-react";
+import { Check, Circle, CircleDot, X } from "lucide-react";
 import type { TeamStage } from "@/lib/types";
 import { cn, STAGE_STATUS } from "@/lib/utils";
 
-/** Yatay aşama göstergesi (takip kartlarında) */
+/**
+ * CI/CD Pipeline tarzı yatay aşama hattı:
+ * Başvuru → Ön Tasarım Raporu → Kritik Tasarım Raporu → Finale Kalma → Final → Derece
+ */
 export function StageProgress({ stages }: { stages: TeamStage[] }) {
-  if (!stages.length) return <p className="text-sm text-muted">Henüz aşama tanımlanmadı.</p>;
+  if (!stages.length) return <p className="font-mono text-xs text-muted">Henüz aşama tanımlanmadı.</p>;
+
   return (
-    <ol className="flex w-full items-start">
+    <ol className="grid gap-2 sm:grid-cols-3 lg:grid-cols-6">
       {stages.map((stage, i) => {
         const s = STAGE_STATUS[stage.status];
-        const isLast = i === stages.length - 1;
+        const active = stage.status === "in_progress";
+        const passed = stage.status === "passed";
+        const failed = stage.status === "failed";
+
         return (
-          <li key={stage.id} className={cn("relative flex flex-col items-center", !isLast && "flex-1")}>
-            <div className="flex w-full items-center">
+          <li
+            key={stage.id}
+            title={`${stage.title}: ${s.label}`}
+            className={cn(
+              "relative flex flex-col justify-between rounded-lg border px-3 py-2.5 transition-colors",
+              passed && "border-success/30 bg-success-light/60",
+              active && "border-warning/45 bg-warning-light/70",
+              failed && "border-brand/45 bg-brand-light/60",
+              stage.status === "not_started" && "border-line bg-page/60",
+            )}
+          >
+            <div className="flex items-center justify-between gap-1.5 font-mono text-[10px]">
+              <span className="text-muted">0{i + 1}</span>
               <span
                 className={cn(
-                  "relative z-10 grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 text-xs font-bold transition",
-                  stage.status === "passed" && "border-success bg-success text-white",
-                  stage.status === "failed" && "border-brand bg-brand text-white",
-                  stage.status === "in_progress" && "border-warning bg-warning-light text-warning ring-4 ring-warning/15",
-                  stage.status === "not_started" && "border-line bg-white text-muted",
+                  "inline-flex items-center gap-1 font-semibold uppercase",
+                  passed && "text-success",
+                  active && "text-warning",
+                  failed && "text-brand",
+                  stage.status === "not_started" && "text-muted",
                 )}
-                title={`${stage.title}: ${s.label}`}
               >
-                {stage.status === "passed" ? (
-                  <Check className="h-4 w-4" strokeWidth={3} />
-                ) : stage.status === "failed" ? (
-                  <X className="h-4 w-4" strokeWidth={3} />
-                ) : (
-                  i + 1
-                )}
+                {passed && <Check className="h-3 w-3" strokeWidth={2.5} />}
+                {active && <CircleDot className="h-3 w-3" strokeWidth={2.3} />}
+                {failed && <X className="h-3 w-3" strokeWidth={2.5} />}
+                {stage.status === "not_started" && <Circle className="h-2.5 w-2.5" />}
+                {passed ? "GEÇTİ" : active ? "DEVAM" : failed ? "ELENDİ" : "—"}
               </span>
-              {!isLast && (
-                <span
-                  className={cn(
-                    "h-[3px] flex-1 rounded-full",
-                    stage.status === "passed" ? "bg-success" : "bg-line",
-                  )}
-                />
-              )}
             </div>
-            <span
+
+            <p
               className={cn(
-                "mt-2 hidden w-24 -translate-x-[calc(50%-16px)] self-start text-center text-[11px] leading-tight sm:block",
-                stage.status === "not_started" ? "text-muted" : "font-semibold text-ink",
+                "mt-1.5 line-clamp-2 text-xs leading-snug",
+                stage.status === "not_started" ? "text-muted" : "font-medium text-ink",
               )}
             >
               {stage.title}
-            </span>
+            </p>
           </li>
         );
       })}

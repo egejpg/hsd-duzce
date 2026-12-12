@@ -66,7 +66,8 @@ export async function getTeams(): Promise<TeamWithMembers[]> {
   if (!isSupabaseConfigured) return sampleTeams;
   const { data, error } = await createSupabasePublicClient()
     .from("teams")
-    .select("*, team_members(*)")
+    // Ziyaretçi yalnızca bu kolonları okuyabilir (hesap bağlantısı gizli)
+    .select("*, team_members(id, team_id, full_name, role, linkedin_url, is_captain, sort_order)")
     .eq("is_published", true)
     .order("sort_order")
     .order("sort_order", { referencedTable: "team_members" });
