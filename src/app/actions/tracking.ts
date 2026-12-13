@@ -1,7 +1,8 @@
 "use server";
 
-import { refresh } from "next/cache";
+import { refresh, updateTag } from "next/cache";
 import { getCurrentUser } from "@/lib/auth";
+import { TAGS } from "@/lib/data/public";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { StageStatus } from "@/lib/types";
 
@@ -32,4 +33,34 @@ export async function updateStage(_prev: ActionState, formData: FormData): Promi
 
   refresh();
   return { ok: true, message: "Kaydedildi" };
+}
+
+/** Takım kaptanı veya admin takımın danışmanını ve proje açıklamasını günceller. */
+export async function updateTeamDetails(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const user = await getCurrentUser();
+  if (!user) return { error: "Oturumunuz sona ermiş, lütfen tekrar giriş yapın." };
+
+  const teamId = String(formData.get("team_id") ?? "").trim();
+  const advisor = String(formData.get("advisor") ?? "").trim() || null;
+  const summary = String(formData.get("summary") ?? "").trim();
+  const description = String(formData.get("description") ?? "").trim();
+  if (!teamId) return { error: "Geçersiz takım." };
+
+  const supabase = await createSupabaseServerClient();
+
+  if (user.role === "admin") {
+    const { error } = await supabase.from("teams").update({ advisor, summary, description }).eq("id", teamId);
+    if (error) return { error: error.message };
+  } else {
+    const { error } = await supabase.rpc("update_team_details", {
+      p_team: teamId,
+      p_advisor: advisor ?? "",
+      p_summary: summary,
+      p_description: description,
+    });
+    if (error) return { error: error.message };
+  }
+
+  updateTag(TAGS.teams);
+  return { ok: true, message: "Takım bilgileri güncellendi." };
 }

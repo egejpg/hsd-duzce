@@ -25,6 +25,7 @@ export function Field({
         {label} {required && <span className="text-brand">*</span>}
       </label>
       <input
+        key={defaultValue !== undefined ? String(defaultValue ?? "") : undefined}
         id={name}
         name={name}
         type={type}
@@ -55,6 +56,7 @@ export function TextArea({
         {label} {required && <span className="text-brand">*</span>}
       </label>
       <textarea
+        key={defaultValue !== undefined ? String(defaultValue ?? "") : undefined}
         id={name}
         name={name}
         rows={rows}
@@ -78,6 +80,7 @@ export function Checkbox({
   return (
     <label className={cn("flex cursor-pointer items-start gap-3 rounded-lg border border-line bg-card p-3.5", className)}>
       <input
+        key={defaultChecked !== undefined ? String(defaultChecked) : undefined}
         type="checkbox"
         name={name}
         defaultChecked={defaultChecked}
@@ -104,7 +107,14 @@ export function Select({
       <label className="label" htmlFor={name}>
         {label} {required && <span className="text-brand">*</span>}
       </label>
-      <select id={name} name={name} defaultValue={defaultValue} required={required} className="input">
+      <select
+        key={defaultValue !== undefined ? defaultValue : undefined}
+        id={name}
+        name={name}
+        defaultValue={defaultValue}
+        required={required}
+        className="input"
+      >
         {options.map((o) => (
           <option key={o.value} value={o.value}>
             {o.label}

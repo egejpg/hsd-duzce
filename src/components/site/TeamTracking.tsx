@@ -11,6 +11,7 @@ import { RosterManager } from "./RosterManager";
 import { StageActivityFeed } from "./StageActivityFeed";
 import { StageTimeline } from "./StageTimeline";
 import { StatusBadge } from "./StatusBadge";
+import { TeamInfoEditor } from "./TeamInfoEditor";
 
 /** Takım detayındaki gizli "Durum Takibi" bölümü. <Suspense> içinde render edilir. */
 export async function TeamTracking({ slug }: { slug: string }) {
@@ -118,7 +119,8 @@ function TrackingBody({
 
           {team.can_edit && (
             <p className="mt-5 border-t border-line pt-3.5 text-xs text-muted">
-              Kaptan veya yönetici olduğun için aşama durumlarını ve aşağıdan takım kadrosunu güncelleyebilirsin.
+              Kaptan veya yönetici olduğun için aşama durumlarını, danışman/proje bilgilerini ve takım kadrosunu
+              güncelleyebilirsin.
             </p>
           )}
         </div>
@@ -126,7 +128,12 @@ function TrackingBody({
 
       <StageActivityFeed items={activity} title="Aşama geçmişi" />
 
-      {team.can_edit && <RosterManager teamId={team.id} members={roster} isAdmin={isAdmin} />}
+      {team.can_edit && (
+        <>
+          <TeamInfoEditor team={team} />
+          <RosterManager teamId={team.id} members={roster} isAdmin={isAdmin} />
+        </>
+      )}
     </div>
   );
 }
